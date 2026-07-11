@@ -452,6 +452,141 @@ journey
 ```
 ``````
 
+## UML图
+
+```plantuml
+@startuml
+class User {
+  +String username
+  +String email
+  +login()
+  +logout()
+}
+
+class Post {
+  +String title
+  +String content
+  +Date createdAt
+  +publish()
+  +edit()
+}
+
+class Comment {
+  +String body
+  +Date createdAt
+  +post()
+  +delete()
+}
+
+class Category {
+  +String name
+  +String description
+}
+
+User "1" -- "0..*" Post : 发表
+Post "1" -- "0..*" Comment : 包含
+Post "0..*" -- "1..*" Category : 分类
+User "1" -- "0..*" Comment : 评论
+@enduml
+```
+
+``````markdown
+```plantuml
+@startuml
+class User {
+  +String username
+  +String email
+  +login()
+  +logout()
+}
+
+class Post {
+  +String title
+  +String content
+  +Date createdAt
+  +publish()
+  +edit()
+}
+
+class Comment {
+  +String body
+  +Date createdAt
+  +post()
+  +delete()
+}
+
+class Category {
+  +String name
+  +String description
+}
+
+User "1" -- "0..*" Post : 发表
+Post "1" -- "0..*" Comment : 包含
+Post "0..*" -- "1..*" Category : 分类
+User "1" -- "0..*" Comment : 评论
+@enduml
+```
+``````
+
+## 思维导图
+
+```markmap
+# Vrind 项目
+## Vditor 编辑器
+### Markdown 渲染
+#### 基础语法
+##### 标题
+##### 文本格式
+##### 列表与表格
+#### 扩展语法
+##### Mermaid 图表
+##### LaTeX 公式
+##### 思维导图
+### 编辑模式
+#### 所见即所得
+#### 即时渲染
+#### 分屏预览
+### 主题
+#### 经典亮色
+#### 暗色模式
+## 组件封装
+### MarkdownEditor
+#### 工具栏
+#### 快捷键
+#### 表格操作
+### MarkdownPreview
+#### 静态渲染
+#### 代码高亮
+#### 图片标题
+## 演示应用
+### 编辑模式
+### 预览模式
+### 对照模式
+```
+
+``````markdown
+```markmap
+# Vrind 项目
+## Vditor 编辑器
+### Markdown 渲染
+#### 基础语法
+#### 扩展语法
+### 编辑模式
+#### 所见即所得
+#### 即时渲染
+### 主题
+#### 经典亮色
+#### 暗色模式
+## 组件封装
+### MarkdownEditor
+### MarkdownPreview
+## 演示应用
+### 编辑模式
+### 预览模式
+### 对照模式
+```
+``````
+
 ## 链接与导航
 
 > 暂未引入
