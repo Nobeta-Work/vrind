@@ -390,7 +390,9 @@ html.dark .vditor {
 .vditor-preview .vditor-reset,
 .vditor-preview__content,
 .vditor-ir__preview,
-.vditor-wysiwyg__preview {
+.vditor-wysiwyg__preview,
+.vditor-wysiwyg,
+.vditor-ir {
   pre[data-md-language] {
     position: relative;
     margin: 1rem 0;

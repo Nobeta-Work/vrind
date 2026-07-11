@@ -35,7 +35,7 @@ async function renderPreview(): Promise<void> {
       current: resolvedDark.value ? 'dark' : 'light',
       path: '/dist/css/content-theme',
     },
-    hljs: { style: resolvedDark.value ? 'dracula' : 'github' },
+    hljs: { style: 'night-owl' },
     anchor: 0,
     after: () => {
       nextTick(() => {

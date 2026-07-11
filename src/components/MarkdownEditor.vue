@@ -10,7 +10,7 @@ import {
 } from 'vue'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
-import { decorateMarkdownContent, decorateWysiwygCodeBlocks, decorateIrCodeBlocks } from '@/utils/markdown'
+import { decorateMarkdownContent, decorateWysiwygCodeBlocks, decorateIrCodeBlocks, decorateWysiwygCaptions, decorateIrCaptions } from '@/utils/markdown'
 import { useTheme } from '@/composables/useTheme'
 import zhCN from '@/utils/i18n-zh_CN'
 
@@ -201,8 +201,10 @@ function scheduleWysiwygDecor(): void {
   window.clearTimeout(wysiwygDecoTimer)
   wysiwygDecoTimer = window.setTimeout(() => {
     decorateWysiwygCodeBlocks(editorRef.value)
+    decorateWysiwygCaptions(editorRef.value)
     window.setTimeout(() => {
       decorateWysiwygCodeBlocks(editorRef.value)
+      decorateWysiwygCaptions(editorRef.value)
     }, 200)
   }, 100)
 }
@@ -211,6 +213,7 @@ function scheduleIrDecor(): void {
   window.clearTimeout(irDecoTimer)
   irDecoTimer = window.setTimeout(() => {
     decorateIrCodeBlocks(editorRef.value)
+    decorateIrCaptions(editorRef.value)
   }, 100)
 }
 

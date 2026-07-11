@@ -62,10 +62,6 @@ const unwrapCaptionHost = (host: HTMLElement) => {
 }
 
 const decorateImageCaptions = (container: HTMLElement) => {
-  if (container.isContentEditable) {
-    return
-  }
-
   const captionedHosts = new Set<HTMLElement>()
 
   container.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
@@ -137,6 +133,11 @@ export const decorateWysiwygCodeBlocks = (editorElement: HTMLElement | null) => 
       const code = block.querySelector<HTMLElement>('pre > code')
       const lang = extractLanguage(code?.className ?? '')
 
+      // Skip special render blocks (mermaid, math, etc.)
+      if (!lang || SPECIAL_RENDER_LANGUAGES.has(lang)) {
+        return
+      }
+
       const previewPre = block.querySelector<HTMLElement>('pre.vditor-wysiwyg__preview')
       if (previewPre) {
         previewPre.dataset.mdLanguage = lang || 'plain text'
@@ -160,5 +161,42 @@ export const decorateIrCodeBlocks = (editorElement: HTMLElement | null) => {
       }
 
       preview.dataset.mdLanguage = lang || 'plain text'
+    })
+}
+
+/**
+ * Decorate image captions in WYSIWYG editor content area (main body + code block previews).
+ */
+export const decorateWysiwygCaptions = (editorElement: HTMLElement | null) => {
+  if (!editorElement) return
+
+  const containers = new Set<HTMLElement>()
+
+  // Main WYSIWYG content area — images outside code blocks
+  const wysiwygBody = editorElement.querySelector<HTMLElement>('.vditor-wysiwyg')
+  if (wysiwygBody) {
+    containers.add(wysiwygBody)
+  }
+
+  // Code block previews inside WYSIWYG
+  editorElement
+    .querySelectorAll<HTMLElement>('.vditor-wysiwyg__preview')
+    .forEach((el) => containers.add(el))
+
+  containers.forEach((container) => {
+    decorateImageCaptions(container)
+  })
+}
+
+/**
+ * Decorate image captions in IR editor code block previews.
+ */
+export const decorateIrCaptions = (editorElement: HTMLElement | null) => {
+  if (!editorElement) return
+
+  editorElement
+    .querySelectorAll<HTMLElement>('.vditor-ir__preview')
+    .forEach((container) => {
+      decorateImageCaptions(container)
     })
 }
