@@ -549,10 +549,15 @@ html.dark .vditor-reset,
 html.dark .vditor-preview .vditor-reset,
 html.dark .vditor-preview__content,
 html.dark .vditor-ir__preview,
-html.dark .vditor-wysiwyg__preview {
+html.dark .vditor-wysiwyg__preview,
+html.dark .vditor-wysiwyg {
   table {
     background-color: var(--bg-primary) !important;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28) !important;
+  }
+
+  table tr {
+    background-color: transparent !important;
   }
 
   thead th {
@@ -567,4 +572,76 @@ html.dark .vditor-wysiwyg__preview {
   tbody tr:hover {
     background-color: rgba(131, 197, 190, 0.06) !important;
   }
+}
+
+/* 暗色模式 WYSIWYG 编辑区代码块 */
+html.dark .vditor-wysiwyg pre.vditor-reset {
+  background-color: #1e2229 !important;
+  color: #abb2bf !important;
+}
+
+html.dark .vditor-wysiwyg pre.vditor-reset code {
+  background: transparent !important;
+  color: #abb2bf !important;
+}
+
+/* 暗色模式 Vditor 编辑区内联代码 */
+html.dark .vditor-wysiwyg code:not(pre code) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #00cfd3 !important;
+}
+
+/* ========== Vditor WYSIWYG 代码块渲染增强 ========== */
+
+/*
+ * WYSIWYG 预览块：匹配 pre[data-md-language] 样式 (Point 1+2)
+ * 设置 data-md-language 后，复用与预览模式一致的 mac 三点 + 语言标签 + 背景
+ */
+.vditor-wysiwyg__preview[data-md-language] {
+  position: relative;
+  margin: 1rem 0;
+  padding: 1.85rem 1.2rem 0.5rem !important;
+  border: 1px solid var(--md-pre-border);
+  border-radius: 8px;
+  background: #282c34 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.vditor-wysiwyg__preview[data-md-language]::before {
+  content: attr(data-md-language);
+  position: absolute;
+  top: 0.7rem;
+  right: 1rem;
+  color: #abb2bf;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 0.85rem;
+  line-height: 1;
+  font-weight: 500;
+  z-index: 1;
+  text-transform: none;
+}
+
+.vditor-wysiwyg__preview[data-md-language]::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1.5rem;
+  background-image:
+    radial-gradient(circle at 18px 13px, #ff5f56 5px, transparent 6.5px),
+    radial-gradient(circle at 38px 13px, #ffbd2e 5px, transparent 6.5px),
+    radial-gradient(circle at 58px 13px, #27c93f 5px, transparent 6.5px);
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vditor-wysiwyg__preview[data-md-language] > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* WYSIWYG 预览块内的 code 背景透明 */
+.vditor-wysiwyg__preview code {
+  background: transparent !important;
 }

@@ -10,7 +10,7 @@ import {
 } from 'vue'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
-import { decorateMarkdownContent } from '@/utils/markdown'
+import { decorateMarkdownContent, decorateWysiwygCodeBlocks } from '@/utils/markdown'
 import { useTheme } from '@/composables/useTheme'
 import zhCN from '@/utils/i18n-zh_CN'
 
@@ -64,6 +64,8 @@ const hoverCols = ref(0)
 const toolbarFixed = ref(false)
 let contentInitialized = false
 let tocTimer: number | undefined
+let wysiwygDecoTimer: number | undefined
+let irObs: MutationObserver | undefined
 let isInternalUpdate = false
 
 const editorMinHeight = computed(() =>
@@ -91,6 +93,10 @@ function destroyEditor(): void {
   resetToolbarPosition()
   editorCleanup.value?.()
   editorCleanup.value = null
+  if (irObs) {
+    irObs.disconnect()
+    irObs = undefined
+  }
   if (vditor.value) {
     vditor.value.destroy()
     vditor.value = null
@@ -160,6 +166,7 @@ function initEditor(markdown: string): void {
       isInternalUpdate = true
       emit('update:modelValue', value)
       scheduleContentChange(value)
+      scheduleWysiwygDecor()
       nextTick(() => {
         isInternalUpdate = false
       })
@@ -170,6 +177,7 @@ function initEditor(markdown: string): void {
       nextTick(() => {
         bindEditorEnhancements()
         syncToolbarPosition()
+        scheduleWysiwygDecor()
         if (props.autofocus) {
           vditor.value?.focus()
         }
@@ -184,6 +192,16 @@ function scheduleContentChange(value: string): void {
   tocTimer = window.setTimeout(() => {
     emit('content-change', value)
   }, 180)
+}
+
+function scheduleWysiwygDecor(): void {
+  window.clearTimeout(wysiwygDecoTimer)
+  wysiwygDecoTimer = window.setTimeout(() => {
+    decorateWysiwygCodeBlocks(editorRef.value)
+    window.setTimeout(() => {
+      decorateWysiwygCodeBlocks(editorRef.value)
+    }, 200)
+  }, 100)
 }
 
 function bindEditorEnhancements(): void {
@@ -222,12 +240,39 @@ function bindEditorEnhancements(): void {
   surface.addEventListener('mousemove', mousemove)
   surface.addEventListener('mouseleave', mouseleave)
 
+  // MutationObserver: detect async WYSIWYG code block preview rendering
+  if (irObs) irObs.disconnect()
+  irObs = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.attributeName === 'data-render') {
+        const el = m.target as HTMLElement
+        if (el.getAttribute('data-render') === '1' &&
+            el.classList.contains('vditor-wysiwyg__preview')) {
+          decorateWysiwygCodeBlocks(editorRef.value)
+        }
+      }
+      if (m.type === 'childList') {
+        for (const node of m.addedNodes) {
+          if (node instanceof HTMLElement &&
+              node.querySelector('.vditor-wysiwyg__preview')) {
+            decorateWysiwygCodeBlocks(editorRef.value)
+          }
+        }
+      }
+    }
+  })
+  irObs.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-render'] })
+
   editorCleanup.value = () => {
     editor.removeEventListener('keydown', keydown, true)
     editor.removeEventListener('click', click)
     editor.removeEventListener('dblclick', dblclick)
     surface.removeEventListener('mousemove', mousemove)
     surface.removeEventListener('mouseleave', mouseleave)
+    if (irObs) {
+      irObs.disconnect()
+      irObs = undefined
+    }
   }
 }
 
@@ -566,6 +611,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.clearTimeout(tocTimer)
+  window.clearTimeout(wysiwygDecoTimer)
   window.removeEventListener('scroll', scrollHandler)
   window.removeEventListener('resize', resizeHandler)
   destroyEditor()

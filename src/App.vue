@@ -30,7 +30,7 @@ function toggleDark() {
     <header class="app-header">
       <div class="app-header__left">
         <h1 class="app-title">Vrind</h1>
-        <span class="app-subtitle">Vditor 组件演示 v0.1.0</span>
+        <span class="app-subtitle">Vditor 组件演示 v0.1.1</span>
       </div>
       <div class="app-header__center">
         <button

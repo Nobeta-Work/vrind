@@ -111,3 +111,24 @@ export const decorateMarkdownContent = (root?: ParentNode | null) => {
     decorateImageCaptions(container)
   })
 }
+
+function extractLanguage(className: string): string {
+  const match = className.match(/language-([^\s]+)/i)
+  return match ? match[1] : ''
+}
+
+export const decorateWysiwygCodeBlocks = (editorElement: HTMLElement | null) => {
+  if (!editorElement) return
+
+  editorElement
+    .querySelectorAll<HTMLElement>('.vditor-wysiwyg__block[data-type="code-block"]')
+    .forEach((block) => {
+      const code = block.querySelector<HTMLElement>('pre > code')
+      const lang = extractLanguage(code?.className ?? '')
+
+      const previewPre = block.querySelector<HTMLElement>('pre.vditor-wysiwyg__preview')
+      if (previewPre) {
+        previewPre.dataset.mdLanguage = lang || 'plain text'
+      }
+    })
+}
