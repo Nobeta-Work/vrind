@@ -869,6 +869,7 @@ onUnmounted(() => {
 :deep(.vditor-toolbar) {
   border-bottom: 1px solid var(--line-color) !important;
   background: var(--bg-primary) !important;
+  position: relative;
 }
 
 /* 工具栏悬浮：超出编辑器范围时固定在页面顶部 */

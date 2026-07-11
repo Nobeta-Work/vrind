@@ -223,12 +223,13 @@ function toggleDark() {
 }
 
 .split-pane--editor {
-  /* Editor takes available space */
+  overflow: visible;
 }
 
 .split-pane--preview {
   position: sticky;
   top: 80px;
+  overflow: hidden;
 }
 
 @media (max-width: 960px) {

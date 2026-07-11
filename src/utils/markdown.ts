@@ -189,11 +189,18 @@ export const decorateWysiwygCaptions = (editorElement: HTMLElement | null) => {
 }
 
 /**
- * Decorate image captions in IR editor code block previews.
+ * Decorate image captions in IR editor (main body + code block previews).
  */
 export const decorateIrCaptions = (editorElement: HTMLElement | null) => {
   if (!editorElement) return
 
+  // Main IR content area — images outside code blocks
+  const irBody = editorElement.querySelector<HTMLElement>('.vditor-ir')
+  if (irBody) {
+    decorateImageCaptions(irBody)
+  }
+
+  // Code block previews inside IR
   editorElement
     .querySelectorAll<HTMLElement>('.vditor-ir__preview')
     .forEach((container) => {

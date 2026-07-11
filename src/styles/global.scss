@@ -579,19 +579,23 @@ html.dark .vditor-wysiwyg {
   }
 }
 
-/* 暗色模式 WYSIWYG 编辑区代码块 */
-html.dark .vditor-wysiwyg pre.vditor-reset {
+/* 暗色模式 WYSIWYG/IR 编辑区代码块 */
+html.dark .vditor-wysiwyg pre.vditor-reset,
+html.dark .vditor-ir pre.vditor-reset {
   background-color: #1e2229 !important;
   color: #abb2bf !important;
 }
 
-html.dark .vditor-wysiwyg pre.vditor-reset code {
+html.dark .vditor-wysiwyg pre.vditor-reset code,
+html.dark .vditor-ir pre.vditor-reset code {
   background: transparent !important;
   color: #abb2bf !important;
 }
 
 /* 暗色模式 Vditor 编辑区内联代码 */
-html.dark .vditor-wysiwyg code:not(pre code) {
+/* WYSIWYG: .vditor-wysiwyg 自身是 <pre>，需用 .vditor-wysiwyg__block 排除代码块 */
+html.dark .vditor-wysiwyg code:not(.vditor-wysiwyg__block code),
+html.dark .vditor-ir code:not(pre code) {
   background-color: rgba(255, 255, 255, 0.06) !important;
   color: #00cfd3 !important;
 }
@@ -654,4 +658,30 @@ html.dark .vditor-wysiwyg code:not(pre code) {
 .vditor-wysiwyg__preview code,
 .vditor-ir__preview code {
   background: transparent !important;
+}
+
+/* ========== 工具栏悬浮时的工具提示方向修正 ========== */
+/* 默认 tooltip 在按钮上方，悬浮工具栏顶部时会被页首遮挡，改为下方 */
+.vditor-toolbar--page-fixed {
+  .vditor-tooltipped__n::after,
+  .vditor-tooltipped__ne::after,
+  .vditor-tooltipped__nw::after {
+    top: 100%;
+    bottom: auto;
+    margin-top: 5px;
+    margin-bottom: 0;
+  }
+  .vditor-tooltipped__n::before,
+  .vditor-tooltipped__ne::before,
+  .vditor-tooltipped__nw::before {
+    top: auto;
+    bottom: -5px;
+    border-bottom-color: #3b3e43;
+    border-top-color: transparent;
+  }
+}
+
+/* 编辑器容器不裁剪下拉菜单（编辑模式切换面板等） */
+html .vditor {
+  overflow: visible !important;
 }
