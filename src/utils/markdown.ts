@@ -1,5 +1,10 @@
 const PREVIEW_ROOT_SELECTOR = '.vditor-reset, .vditor-preview .vditor-reset, .vditor-preview__content, .vditor-ir__preview, .vditor-wysiwyg__preview'
 
+const SPECIAL_RENDER_LANGUAGES = new Set([
+  'abc', 'mermaid', 'smiles', 'markmap', 'flowchart',
+  'echarts', 'mindmap', 'plantuml', 'graphviz', 'math',
+])
+
 const normalizeCodeLanguage = (className: string) => {
   const match = className.match(/(?:^|\s)language-([^\s]+)/i)
   if (!match || !match[1]) {
@@ -26,7 +31,13 @@ const decorateCodeBlocks = (container: HTMLElement) => {
       return
     }
 
-    pre.dataset.mdLanguage = normalizeCodeLanguage(code.className)
+    const lang = normalizeCodeLanguage(code.className)
+    // Skip special render blocks (math, mermaid, etc.) — they use their own renderers
+    if (SPECIAL_RENDER_LANGUAGES.has(lang)) {
+      return
+    }
+
+    pre.dataset.mdLanguage = lang
   })
 }
 
@@ -114,7 +125,7 @@ export const decorateMarkdownContent = (root?: ParentNode | null) => {
 
 function extractLanguage(className: string): string {
   const match = className.match(/language-([^\s]+)/i)
-  return match ? match[1] : ''
+  return match?.[1] ?? ''
 }
 
 export const decorateWysiwygCodeBlocks = (editorElement: HTMLElement | null) => {
@@ -130,5 +141,24 @@ export const decorateWysiwygCodeBlocks = (editorElement: HTMLElement | null) => 
       if (previewPre) {
         previewPre.dataset.mdLanguage = lang || 'plain text'
       }
+    })
+}
+
+export const decorateIrCodeBlocks = (editorElement: HTMLElement | null) => {
+  if (!editorElement) return
+
+  editorElement
+    .querySelectorAll<HTMLElement>('.vditor-ir__preview')
+    .forEach((preview) => {
+      // .vditor-ir__preview is a <pre> containing <code> directly
+      const code = preview.querySelector<HTMLElement>('code')
+      const lang = extractLanguage(code?.className ?? '')
+
+      // Skip non-code blocks (math, mermaid, etc.) and blocks without language
+      if (!lang || SPECIAL_RENDER_LANGUAGES.has(lang)) {
+        return
+      }
+
+      preview.dataset.mdLanguage = lang || 'plain text'
     })
 }

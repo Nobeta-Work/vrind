@@ -10,7 +10,7 @@ import {
 } from 'vue'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
-import { decorateMarkdownContent, decorateWysiwygCodeBlocks } from '@/utils/markdown'
+import { decorateMarkdownContent, decorateWysiwygCodeBlocks, decorateIrCodeBlocks } from '@/utils/markdown'
 import { useTheme } from '@/composables/useTheme'
 import zhCN from '@/utils/i18n-zh_CN'
 
@@ -65,6 +65,7 @@ const toolbarFixed = ref(false)
 let contentInitialized = false
 let tocTimer: number | undefined
 let wysiwygDecoTimer: number | undefined
+let irDecoTimer: number | undefined
 let irObs: MutationObserver | undefined
 let isInternalUpdate = false
 
@@ -117,7 +118,7 @@ function initEditor(markdown: string): void {
       icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3Zm2 2v4h4V5H5Zm6 0v4h8V5h-8ZM5 11v8h4v-8H5Zm6 0v8h8v-8h-8Z"/></svg>',
       click: () => { showTableGrid.value = true },
     },
-    '|', 'undo', 'redo', '|', 'edit-mode', 'both', 'fullscreen',
+    '|', 'undo', 'redo', '|', 'edit-mode', 'both','fullscreen',
   ]
 
   vditor.value = new Vditor(editorRef.value, {
@@ -126,10 +127,10 @@ function initEditor(markdown: string): void {
     value: markdown,
     placeholder: props.placeholder,
     lang: 'zh_CN',
-    i18n: zhCN,
+    i18n: zhCN as any,
     cdn: '',
     theme: resolvedDark.value ? 'dark' : 'classic',
-    toolbarConfig: { pin: true },
+    toolbarConfig: { pin: false },
     cache: { enable: false },
     toolbar: props.toolbar ?? defaultToolbar,
     preview: {
@@ -138,7 +139,7 @@ function initEditor(markdown: string): void {
         current: resolvedDark.value ? 'dark' : 'light',
         path: '/dist/css/content-theme',
       },
-      hljs: { style: resolvedDark.value ? 'dracula' : 'github' },
+      hljs: { style: 'night-owl' },
       parse: decorateMarkdownContent,
     },
     upload: props.uploadImage
@@ -167,6 +168,7 @@ function initEditor(markdown: string): void {
       emit('update:modelValue', value)
       scheduleContentChange(value)
       scheduleWysiwygDecor()
+      scheduleIrDecor()
       nextTick(() => {
         isInternalUpdate = false
       })
@@ -178,6 +180,7 @@ function initEditor(markdown: string): void {
         bindEditorEnhancements()
         syncToolbarPosition()
         scheduleWysiwygDecor()
+        scheduleIrDecor()
         if (props.autofocus) {
           vditor.value?.focus()
         }
@@ -202,6 +205,37 @@ function scheduleWysiwygDecor(): void {
       decorateWysiwygCodeBlocks(editorRef.value)
     }, 200)
   }, 100)
+}
+
+function scheduleIrDecor(): void {
+  window.clearTimeout(irDecoTimer)
+  irDecoTimer = window.setTimeout(() => {
+    decorateIrCodeBlocks(editorRef.value)
+  }, 100)
+}
+
+function collapseWysiwygCodeBlocks(editor: HTMLElement | null): void {
+  if (!editor) return
+
+  const sel = window.getSelection()
+  if (!sel || sel.rangeCount === 0) return
+  const range = sel.getRangeAt(0)
+  if (!editor.contains(range.startContainer)) return
+
+  // If cursor is inside a code block's preview or raw code, keep expanded
+  const inCodeBlock = !!range.startContainer.parentElement?.closest?.(
+    '.vditor-wysiwyg__preview, .vditor-wysiwyg__pre'
+  )
+  if (inCodeBlock) return
+
+  // Collapse all expanded code blocks by hiding their raw code pre
+  editor.querySelectorAll<HTMLElement>(
+    '.vditor-wysiwyg__block[data-type="code-block"] pre:first-child'
+  ).forEach((rawPre) => {
+    if (rawPre.style.display !== 'none') {
+      rawPre.style.display = 'none'
+    }
+  })
 }
 
 function bindEditorEnhancements(): void {
@@ -240,22 +274,30 @@ function bindEditorEnhancements(): void {
   surface.addEventListener('mousemove', mousemove)
   surface.addEventListener('mouseleave', mouseleave)
 
-  // MutationObserver: detect async WYSIWYG code block preview rendering
+  // MutationObserver: detect async WYSIWYG / IR code block preview rendering
   if (irObs) irObs.disconnect()
   irObs = new MutationObserver((mutations) => {
     for (const m of mutations) {
       if (m.type === 'attributes' && m.attributeName === 'data-render') {
         const el = m.target as HTMLElement
-        if (el.getAttribute('data-render') === '1' &&
-            el.classList.contains('vditor-wysiwyg__preview')) {
-          decorateWysiwygCodeBlocks(editorRef.value)
+        if (el.getAttribute('data-render') === '1') {
+          if (el.classList.contains('vditor-wysiwyg__preview')) {
+            decorateWysiwygCodeBlocks(editorRef.value)
+          }
+          if (el.classList.contains('vditor-ir__preview')) {
+            decorateIrCodeBlocks(editorRef.value)
+          }
         }
       }
       if (m.type === 'childList') {
         for (const node of m.addedNodes) {
-          if (node instanceof HTMLElement &&
-              node.querySelector('.vditor-wysiwyg__preview')) {
-            decorateWysiwygCodeBlocks(editorRef.value)
+          if (node instanceof HTMLElement) {
+            if (node.querySelector('.vditor-wysiwyg__preview')) {
+              decorateWysiwygCodeBlocks(editorRef.value)
+            }
+            if (node.querySelector('.vditor-ir__preview')) {
+              decorateIrCodeBlocks(editorRef.value)
+            }
           }
         }
       }
@@ -263,10 +305,22 @@ function bindEditorEnhancements(): void {
   })
   irObs.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-render'] })
 
+  // Collapse WYSIWYG code blocks when clicking or navigating outside them
+  // Vditor's own click handler calls showCode() to expand, but has no collapse logic
+  const collapseHandler = () => {
+    window.setTimeout(() => {
+      collapseWysiwygCodeBlocks(editor)
+    }, 0)
+  }
+  editor.addEventListener('mouseup', collapseHandler)
+  editor.addEventListener('keyup', collapseHandler)
+
   editorCleanup.value = () => {
     editor.removeEventListener('keydown', keydown, true)
     editor.removeEventListener('click', click)
     editor.removeEventListener('dblclick', dblclick)
+    editor.removeEventListener('mouseup', collapseHandler)
+    editor.removeEventListener('keyup', collapseHandler)
     surface.removeEventListener('mousemove', mousemove)
     surface.removeEventListener('mouseleave', mouseleave)
     if (irObs) {
@@ -501,6 +555,15 @@ function insertCustomTable(rows: number, cols: number): void {
 }
 
 function getToolbarTopOffset(): number {
+  const header = document.querySelector<HTMLElement>('.app-header')
+  if (header) {
+    const headerBottom = header.getBoundingClientRect().bottom
+    // 如果 header 还在视口内，紧贴 header 底部
+    if (headerBottom > 0) {
+      return headerBottom + 8
+    }
+  }
+  // 降级：使用固定值
   return window.matchMedia('(max-width: 720px)').matches ? 70 : 76
 }
 
@@ -530,11 +593,18 @@ function syncToolbarPosition(): void {
 
   const top = getToolbarTopOffset()
   const editorRect = editor.getBoundingClientRect()
-  const surfaceRect = surface.getBoundingClientRect()
   const toolbarHeight = toolbar.offsetHeight || 36
-  const shouldFix = editorRect.top <= top && surfaceRect.bottom > top + toolbarHeight + 24
 
-  if (!shouldFix) {
+  // Fix toolbar when editor top scrolls past the target offset,
+  // but only if there's enough content below to warrant it
+  const shouldFix = editorRect.top < top - 2
+
+  // Also check if editor bottom is still visible — unfix otherwise
+  const editorBottom = editorRect.bottom
+  const viewportHeight = window.innerHeight
+  const editorStillVisible = editorBottom > top + toolbarHeight
+
+  if (!shouldFix || !editorStillVisible) {
     resetToolbarPosition()
     return
   }
@@ -579,8 +649,7 @@ watch(resolvedDark, (isDark) => {
   if (!editor) return
   const theme = isDark ? 'dark' : 'classic'
   const contentTheme = isDark ? 'dark' : 'light'
-  const codeTheme = isDark ? 'dracula' : 'github'
-  editor.setTheme(theme, contentTheme, codeTheme)
+  editor.setTheme(theme, contentTheme, 'night-owl')
 })
 
 watch(
@@ -612,6 +681,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.clearTimeout(tocTimer)
   window.clearTimeout(wysiwygDecoTimer)
+  window.clearTimeout(irDecoTimer)
   window.removeEventListener('scroll', scrollHandler)
   window.removeEventListener('resize', resizeHandler)
   destroyEditor()
@@ -798,19 +868,15 @@ onUnmounted(() => {
   background: var(--bg-primary) !important;
 }
 
-:deep(.vditor-toolbar--pin) {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 220 !important;
-  background: var(--modal-bg) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
-}
-
+/* 工具栏悬浮：超出编辑器范围时固定在页面顶部 */
 :deep(.vditor-toolbar--page-fixed) {
   position: fixed !important;
+  z-index: 400 !important;
   box-sizing: border-box;
+  transition:
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12) !important;
 }
 
 .md-editor--toolbar-fixed :deep(.vditor-content) {

@@ -436,25 +436,28 @@ html.dark .vditor {
     border: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
-    color: #abb2bf !important;
+    color: #d6deeb;
     font-family: 'Fira Code', 'Consolas', monospace;
     position: relative;
     z-index: 1;
   }
 
-  pre[data-md-language] > code .hljs-keyword,
-  pre[data-md-language] > code .hljs-selector-tag { color: #c678dd !important; }
-  pre[data-md-language] > code .hljs-string,
-  pre[data-md-language] > code .hljs-attr { color: #98c379 !important; }
-  pre[data-md-language] > code .hljs-title,
-  pre[data-md-language] > code .hljs-section { color: #61afef !important; }
-  pre[data-md-language] > code .hljs-type,
-  pre[data-md-language] > code .hljs-built_in { color: #e5c07b !important; }
-  pre[data-md-language] > code .hljs-number,
-  pre[data-md-language] > code .hljs-literal { color: #d19a66 !important; }
-  pre[data-md-language] > code .hljs-comment { color: #5c6370 !important; font-style: italic; }
-  pre[data-md-language] > code .hljs-tag,
-  pre[data-md-language] > code .hljs-name { color: #e06c75 !important; }
+  /**
+    删除硬编码
+  */
+  // pre[data-md-language] > code .hljs-keyword,
+  // pre[data-md-language] > code .hljs-selector-tag { color: #c678dd !important; }
+  // pre[data-md-language] > code .hljs-string,
+  // pre[data-md-language] > code .hljs-attr { color: #98c379 !important; }
+  // pre[data-md-language] > code .hljs-title,
+  // pre[data-md-language] > code .hljs-section { color: #61afef !important; }
+  // pre[data-md-language] > code .hljs-type,
+  // pre[data-md-language] > code .hljs-built_in { color: #e5c07b !important; }
+  // pre[data-md-language] > code .hljs-number,
+  // pre[data-md-language] > code .hljs-literal { color: #d19a66 !important; }
+  // pre[data-md-language] > code .hljs-comment { color: #5c6370 !important; font-style: italic; }
+  // pre[data-md-language] > code .hljs-tag,
+  // pre[data-md-language] > code .hljs-name { color: #e06c75 !important; }
 
   pre[data-md-language] > .vditor-copy {
     z-index: 2;
@@ -591,13 +594,14 @@ html.dark .vditor-wysiwyg code:not(pre code) {
   color: #00cfd3 !important;
 }
 
-/* ========== Vditor WYSIWYG 代码块渲染增强 ========== */
+/* ========== Vditor WYSIWYG / IR 代码块渲染增强 ========== */
 
 /*
  * WYSIWYG 预览块：匹配 pre[data-md-language] 样式 (Point 1+2)
  * 设置 data-md-language 后，复用与预览模式一致的 mac 三点 + 语言标签 + 背景
  */
-.vditor-wysiwyg__preview[data-md-language] {
+.vditor-wysiwyg__preview[data-md-language],
+.vditor-ir__preview[data-md-language] {
   position: relative;
   margin: 1rem 0;
   padding: 1.85rem 1.2rem 0.5rem !important;
@@ -608,7 +612,8 @@ html.dark .vditor-wysiwyg code:not(pre code) {
   overflow: hidden;
 }
 
-.vditor-wysiwyg__preview[data-md-language]::before {
+.vditor-wysiwyg__preview[data-md-language]::before,
+.vditor-ir__preview[data-md-language]::before {
   content: attr(data-md-language);
   position: absolute;
   top: 0.7rem;
@@ -622,7 +627,8 @@ html.dark .vditor-wysiwyg code:not(pre code) {
   text-transform: none;
 }
 
-.vditor-wysiwyg__preview[data-md-language]::after {
+.vditor-wysiwyg__preview[data-md-language]::after,
+.vditor-ir__preview[data-md-language]::after {
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
@@ -636,12 +642,14 @@ html.dark .vditor-wysiwyg code:not(pre code) {
   z-index: 0;
 }
 
-.vditor-wysiwyg__preview[data-md-language] > * {
+.vditor-wysiwyg__preview[data-md-language] > *,
+.vditor-ir__preview[data-md-language] > * {
   position: relative;
   z-index: 1;
 }
 
-/* WYSIWYG 预览块内的 code 背景透明 */
-.vditor-wysiwyg__preview code {
+/* WYSIWYG/IR 预览块内的 code 背景透明 */
+.vditor-wysiwyg__preview code,
+.vditor-ir__preview code {
   background: transparent !important;
 }
