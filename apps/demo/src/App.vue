@@ -1,15 +1,59 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useTheme } from '@/composables/useTheme'
-import MarkdownEditor from '@/components/MarkdownEditor.vue'
-import MarkdownPreview from '@/components/MarkdownPreview.vue'
-import exampleContent from '../docs/EXAMPLE.md?raw'
+import { VrindEditor, VrindPreview, type VrindToolbarItem } from '@vrind/vue'
+import EditorSettingsPanel from '@/components/EditorSettingsPanel.vue'
+import {
+  createDefaultEditorSettings,
+  toolbarGroups,
+  type EditorDemoSettings,
+} from '@/editor-options'
+import exampleContent from '../../../docs/EXAMPLE.md?raw'
 
 type DemoMode = 'edit' | 'preview' | 'split'
 
 const { isDark } = useTheme()
 const currentMode = ref<DemoMode>('split')
 const editorContent = ref(exampleContent)
+const editorSettings = reactive(createDefaultEditorSettings())
+
+const toolbar = computed<VrindToolbarItem[]>(() => {
+  const groups = toolbarGroups
+    .map((group) => group.items
+      .filter((item) => editorSettings.toolbar.includes(item.key))
+      .map((item) => item.key))
+    .filter((items) => items.length > 0)
+  return groups.flatMap((items, index) => index === 0 ? items : ['|', ...items])
+})
+
+const editorHeight = computed(() =>
+  editorSettings.height === 'auto' ? 'auto' : Number(editorSettings.height)
+)
+const toolbarConfig = computed(() => ({
+  pin: editorSettings.toolbarPinned,
+  hide: editorSettings.toolbarHidden,
+}))
+const counter = computed(() => ({
+  enable: editorSettings.counterEnabled,
+  type: editorSettings.counterType,
+  max: editorSettings.counterMax,
+}))
+const outline = computed(() => ({
+  enable: editorSettings.outlineEnabled,
+  position: editorSettings.outlinePosition,
+}))
+const resize = computed(() => ({
+  enable: editorSettings.resizeEnabled,
+  position: editorSettings.resizePosition,
+}))
+const preview = computed(() => ({
+  mode: editorSettings.previewMode,
+  delay: editorSettings.previewDelay,
+  maxWidth: editorSettings.previewMaxWidth,
+}))
+const tab = computed(() => editorSettings.tabSize === 'tab'
+  ? '\t'
+  : ' '.repeat(Number(editorSettings.tabSize)))
 
 const modeLabel = computed(() => {
   switch (currentMode.value) {
@@ -22,6 +66,10 @@ const modeLabel = computed(() => {
 function toggleDark() {
   isDark.value = !isDark.value
 }
+
+function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
+  Object.assign(editorSettings, patch)
+}
 </script>
 
 <template>
@@ -30,7 +78,7 @@ function toggleDark() {
     <header class="app-header">
       <div class="app-header__left">
         <h1 class="app-title">Vrind</h1>
-        <span class="app-subtitle">Vditor 组件演示 v0.1.1</span>
+        <span class="app-subtitle">Vditor 组件演示 v0.2.0</span>
       </div>
       <div class="app-header__center">
         <button
@@ -40,7 +88,7 @@ function toggleDark() {
           :class="{ active: currentMode === mode }"
           @click="currentMode = mode"
         >
-          {{ mode === 'edit' ? '📝 编辑' : mode === 'preview' ? '👁 预览' : '🔀 对照' }}
+          {{ mode === 'edit' ? '编辑' : mode === 'preview' ? '预览' : '对照' }}
         </button>
       </div>
       <div class="app-header__right">
@@ -56,23 +104,52 @@ function toggleDark() {
 
       <!-- 编辑模式 -->
       <div v-if="currentMode === 'edit'" class="demo-panel demo-panel--edit">
-        <MarkdownEditor v-model="editorContent" />
+        <div class="editor-workbench">
+          <section class="editor-workbench__surface" aria-label="编辑器演示">
+            <VrindEditor
+              v-model="editorContent"
+              :is-dark="isDark"
+              :toolbar="toolbar"
+              :height="editorHeight"
+              :mode="editorSettings.editorMode"
+              :placeholder="editorSettings.placeholder"
+              :disabled="editorSettings.disabled"
+              :toolbar-offset="editorSettings.toolbarOffset"
+              :toolbar-config="toolbarConfig"
+              :counter="counter"
+              :outline="outline"
+              :resize="resize"
+              :preview="preview"
+              :typewriter-mode="editorSettings.typewriterMode"
+              :tab="tab"
+              :icon="editorSettings.icon"
+              :rtl="editorSettings.rtl"
+              :undo-delay="editorSettings.undoDelay"
+              :link-open="editorSettings.linkOpen"
+              :image-preview="editorSettings.imagePreview"
+            />
+          </section>
+          <EditorSettingsPanel
+            :settings="editorSettings"
+            @change="updateEditorSettings"
+          />
+        </div>
       </div>
 
       <!-- 预览模式 -->
       <div v-else-if="currentMode === 'preview'" class="demo-panel demo-panel--preview">
-        <MarkdownPreview :content="editorContent" />
+        <VrindPreview :content="editorContent" :is-dark="isDark" />
       </div>
 
       <!-- 对照模式 -->
       <div v-else class="demo-panel demo-panel--split">
         <div class="split-pane split-pane--editor">
           <div class="split-pane__label">编辑</div>
-          <MarkdownEditor v-model="editorContent" />
+          <VrindEditor v-model="editorContent" :is-dark="isDark" :toolbar-offset="64" />
         </div>
         <div class="split-pane split-pane--preview">
           <div class="split-pane__label">预览</div>
-          <MarkdownPreview :content="editorContent" />
+          <VrindPreview :content="editorContent" :is-dark="isDark" />
         </div>
       </div>
     </main>
@@ -192,7 +269,18 @@ function toggleDark() {
 }
 
 .demo-panel--edit {
-  max-width: 960px;
+  max-width: none;
+}
+
+.editor-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.editor-workbench__surface {
+  min-width: 0;
 }
 
 .demo-panel--preview {
@@ -233,6 +321,10 @@ function toggleDark() {
 }
 
 @media (max-width: 960px) {
+  .editor-workbench {
+    grid-template-columns: 1fr;
+  }
+
   .demo-panel--split {
     grid-template-columns: 1fr;
   }

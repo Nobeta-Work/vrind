@@ -1,0 +1,36 @@
+{
+  "name": "@vrind/vue",
+  "version": "0.2.0",
+  "description": "Vue 3 components for Vrind",
+  "type": "module",
+  "sideEffects": ["**/*.css", "**/*.scss"],
+  "main": "./dist/vrind-vue.js",
+  "module": "./dist/vrind-vue.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/vrind-vue.js"
+    },
+    "./style.css": "./dist/vrind-vue.css"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@vrind/core": "0.2.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "sass": "^1.97.3",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.7",
+    "vue": "^3.5.22",
+    "vue-tsc": "^3.1.0"
+  }
+}

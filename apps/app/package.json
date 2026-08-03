@@ -1,0 +1,36 @@
+{
+  "name": "@vrind/app",
+  "productName": "Vrind",
+  "version": "0.2.0",
+  "description": "A desktop Markdown editor powered by Vrind Core",
+  "author": "Vrind contributors",
+  "private": true,
+  "type": "module",
+  "main": ".vite/build/main.js",
+  "config": {
+    "forge": "./forge.config.mjs"
+  },
+  "scripts": {
+    "dev": "electron-forge start",
+    "build": "npm run typecheck",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "package": "electron-forge package",
+    "package:win": "electron-forge make --platform win32 --arch x64"
+  },
+  "dependencies": {
+    "@vrind/vue": "0.2.0",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^7.9.0",
+    "@electron-forge/maker-squirrel": "^7.9.0",
+    "@electron-forge/plugin-vite": "^7.9.0",
+    "@types/node": "^24.6.0",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "electron": "^39.0.0",
+    "sass": "^1.97.3",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.7",
+    "vue-tsc": "^3.1.0"
+  }
+}

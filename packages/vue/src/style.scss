@@ -1,0 +1,27 @@
+@use './styles/features';
+@import 'vditor/dist/index.css';
+
+@include features.functional-styles;
+
+.vrind-theme {
+  --bg-primary: white;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-tertiary: #9aa5b1;
+  --accent-color: #006d77;
+  --accent-highlight: #e29578;
+  --line-color: rgba(0, 0, 0, 0.08);
+  --modal-bg: rgba(255, 255, 255, 0.92);
+}
+
+.vrind-theme--dark {
+  color-scheme: dark;
+  --bg-primary: #0f1115;
+  --text-primary: #e6e6e6;
+  --text-secondary: #b0b0b0;
+  --text-tertiary: #606060;
+  --accent-color: #83c5be;
+  --accent-highlight: #ffddd2;
+  --line-color: rgba(255, 255, 255, 0.08);
+  --modal-bg: rgba(20, 20, 25, 0.92);
+}

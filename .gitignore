@@ -1,18 +1,17 @@
-# AI Helper
+# Local agent instructions
 CLAUDE.md
-.claude
+AGENTS.md
+.claude/
 docs/**/GUIDE.md
-docs/tmp/**
+/tmp/
 
 # Dependencies
 node_modules/
 .npm-cache/
-public/dist/**
 
-# Build output
-/dist/
-
-# Vite
+# Build output, generated Vditor assets and caches
+dist/
+out/
 .vite/
 *.tsbuildinfo
 
@@ -39,5 +38,6 @@ yarn-error.log*
 .env.*.local
 
 # Playwright
+.playwright-cli/
 test-results/
 playwright-report/

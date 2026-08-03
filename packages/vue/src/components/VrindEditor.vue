@@ -8,55 +8,86 @@ import {
   watch,
   type Ref,
 } from 'vue'
-import Vditor from 'vditor'
-import 'vditor/dist/index.css'
-import { decorateMarkdownContent, decorateWysiwygCodeBlocks, decorateIrCodeBlocks, decorateWysiwygCaptions, decorateIrCaptions } from '@/utils/markdown'
-import { useTheme } from '@/composables/useTheme'
-import zhCN from '@/utils/i18n-zh_CN'
-
-type ToolbarItem = string | { name: string; tip?: string; icon?: string; click?: () => void }
-
-interface TableHoverState {
-  visible: boolean
-  left: number
-  top: number
-  cell: HTMLTableCellElement | null
-}
+import {
+  createVrindEditor,
+  createVrindTableController,
+  decorateIrCaptions,
+  decorateIrCodeBlocks,
+  decorateMarkdownContent,
+  decorateWysiwygCaptions,
+  decorateWysiwygCodeBlocks,
+  type VrindEditorHandle,
+  type VrindEditorMode,
+  type VrindEditorPreviewOptions,
+  type VrindCounterOptions,
+  type VrindIconStyle,
+  type VrindOutlineOptions,
+  type VrindResizeOptions,
+  type VrindTableController,
+  type VrindToolbarConfig,
+  type VrindToolbarItem,
+} from '@vrind/core'
+import { usePreferredDark } from '../composables/usePreferredDark'
 
 const props = withDefaults(defineProps<{
   modelValue: string
-  toolbar?: ToolbarItem[]
+  toolbar?: VrindToolbarItem[]
   uploadImage?: (file: File) => Promise<string | { data: string }>
   onUploadError?: (error: unknown) => void
-  height?: string
-  mode?: 'wysiwyg' | 'ir' | 'sv'
+  height?: string | number
+  minHeight?: number
+  width?: string | number
+  mode?: VrindEditorMode
   placeholder?: string
   disabled?: boolean
   autofocus?: boolean
   isDark?: boolean
+  assetBaseUrl?: string
+  toolbarOffset?: number
+  toolbarConfig?: VrindToolbarConfig
+  counter?: VrindCounterOptions
+  outline?: VrindOutlineOptions
+  resize?: VrindResizeOptions
+  preview?: VrindEditorPreviewOptions
+  typewriterMode?: boolean
+  tab?: string
+  icon?: VrindIconStyle
+  rtl?: boolean
+  undoDelay?: number
+  linkOpen?: boolean
+  imagePreview?: boolean
 }>(), {
   modelValue: '',
   height: 'auto',
   mode: 'wysiwyg',
   disabled: false,
   autofocus: false,
+  assetBaseUrl: '',
+  toolbarOffset: 8,
+  typewriterMode: false,
+  tab: '    ',
+  icon: 'ant',
+  rtl: false,
+  undoDelay: 800,
+  linkOpen: true,
+  imagePreview: true,
 })
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
-  'ready': [editor: Vditor]
+  'ready': [editor: VrindEditorHandle]
   'content-change': [value: string]
   'focus': []
   'blur': []
   'upload-error': [error: unknown]
 }>()
 
-const { isDark: themeDark } = useTheme()
+const themeDark = usePreferredDark()
 const resolvedDark = computed(() => props.isDark ?? themeDark.value)
 
 const editorRef: Ref<HTMLElement | null> = ref(null)
 const surfaceRef: Ref<HTMLDivElement | null> = ref(null)
-const vditor: Ref<Vditor | null> = ref(null)
+const vditor: Ref<VrindEditorHandle | null> = ref(null)
 const editorCleanup: Ref<(() => void) | null> = ref(null)
 const showTableGrid = ref(false)
 const hoverRows = ref(0)
@@ -67,33 +98,24 @@ let tocTimer: number | undefined
 let wysiwygDecoTimer: number | undefined
 let irDecoTimer: number | undefined
 let irObs: MutationObserver | undefined
+let tableController: VrindTableController | undefined
 let isInternalUpdate = false
 
 const editorMinHeight = computed(() =>
   props.height !== 'auto' ? 'unset' : '720px'
 )
 
-const tableHover = ref<TableHoverState>({
-  visible: false,
-  left: 0,
-  top: 0,
-  cell: null,
-})
-
 const wordCount = computed(() => {
   const raw = vditor.value?.getValue() ?? props.modelValue
   return raw.replace(/\s+/g, '').length
 })
 
-const tablePopoverStyle = computed(() => ({
-  left: `${tableHover.value.left}px`,
-  top: `${tableHover.value.top}px`,
-}))
-
 function destroyEditor(): void {
   resetToolbarPosition()
   editorCleanup.value?.()
   editorCleanup.value = null
+  tableController?.destroy()
+  tableController = undefined
   if (irObs) {
     irObs.disconnect()
     irObs = undefined
@@ -108,61 +130,62 @@ function initEditor(markdown: string): void {
   if (!editorRef.value) return
   destroyEditor()
 
-  const defaultToolbar: ToolbarItem[] = [
+  const tableGridToolbar: VrindToolbarItem = {
+    name: 'table-grid',
+    tip: 'Insert Table',
+    icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3Zm2 2v4h4V5H5Zm6 0v4h8V5h-8ZM5 11v8h4v-8H5Zm6 0v8h8v-8h-8Z"/></svg>',
+    click: () => { showTableGrid.value = true },
+  }
+  const defaultToolbar: VrindToolbarItem[] = [
     'headings', 'bold', 'italic', 'strike', 'link', '|',
     'list', 'ordered-list', 'check', 'quote', 'line', 'code', 'inline-code', '|',
-    'upload',
-    {
-      name: 'table-grid',
-      tip: 'Insert Table',
-      icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3Zm2 2v4h4V5H5Zm6 0v4h8V5h-8ZM5 11v8h4v-8H5Zm6 0v8h8v-8h-8Z"/></svg>',
-      click: () => { showTableGrid.value = true },
-    },
+    'upload', tableGridToolbar,
     '|', 'undo', 'redo', '|', 'edit-mode', 'both','fullscreen',
   ]
+  const toolbar = (props.toolbar ?? defaultToolbar).map((item) =>
+    item === 'vrind-table-grid' ? tableGridToolbar : item
+  )
 
-  vditor.value = new Vditor(editorRef.value, {
+  vditor.value = createVrindEditor(editorRef.value, {
     height: props.height,
+    minHeight: props.minHeight,
+    width: props.width,
     mode: props.mode,
     value: markdown,
     placeholder: props.placeholder,
-    lang: 'zh_CN',
-    i18n: zhCN as any,
-    cdn: '',
-    theme: resolvedDark.value ? 'dark' : 'classic',
-    toolbarConfig: { pin: false },
-    cache: { enable: false },
-    toolbar: props.toolbar ?? defaultToolbar,
-    preview: {
-      mode: 'both',
-      theme: {
-        current: resolvedDark.value ? 'dark' : 'light',
-        path: '/dist/css/content-theme',
-      },
-      hljs: { style: 'night-owl' },
-      parse: decorateMarkdownContent,
-    },
+    autofocus: props.autofocus,
+    theme: resolvedDark.value ? 'dark' : 'light',
+    assetBaseUrl: props.assetBaseUrl,
+    toolbar,
+    toolbarConfig: props.toolbarConfig,
+    counter: props.counter,
+    outline: props.outline,
+    resize: props.resize,
+    preview: props.preview,
+    typewriterMode: props.typewriterMode,
+    tab: props.tab,
+    icon: props.icon,
+    rtl: props.rtl,
+    undoDelay: props.undoDelay,
+    linkOpen: props.linkOpen,
+    imagePreview: props.imagePreview,
+    disabled: props.disabled,
+    onPreviewParsed: decorateMarkdownContent,
     upload: props.uploadImage
       ? {
-          accept: 'image/*',
-          multiple: false,
-          handler: async (files: File[]) => {
-            const file = files[0]
-            if (!file) return 'No file selected'
+          upload: async (file: File) => {
             try {
               const res = await props.uploadImage!(file)
-              const url = typeof res === 'string' ? res : res.data
-              vditor.value?.insertValue(`![${file.name}](${url})`)
-              return ''
+              return typeof res === 'string' ? res : res.data
             } catch (error) {
               props.onUploadError?.(error)
               emit('upload-error', error)
-              return 'Upload failed'
+              throw error
             }
           },
         }
-      : {},
-    input: (value: string) => {
+      : undefined,
+    onInput: (value: string) => {
       if (isInternalUpdate) return
       isInternalUpdate = true
       emit('update:modelValue', value)
@@ -173,18 +196,15 @@ function initEditor(markdown: string): void {
         isInternalUpdate = false
       })
     },
-    focus: () => emit('focus'),
-    blur: () => emit('blur'),
-    after: () => {
+    onFocus: () => emit('focus'),
+    onBlur: () => emit('blur'),
+    onReady: (editor) => {
       nextTick(() => {
         bindEditorEnhancements()
         syncToolbarPosition()
         scheduleWysiwygDecor()
         scheduleIrDecor()
-        if (props.autofocus) {
-          vditor.value?.focus()
-        }
-        emit('ready', vditor.value!)
+        emit('ready', editor)
       })
     },
   })
@@ -252,11 +272,6 @@ function bindEditorEnhancements(): void {
     if (handleTabKey(event)) return
     handlePairKey(event)
   }
-  const mousemove = (event: MouseEvent) => { updateTableHover(event) }
-  const mouseleave = () => {
-    tableHover.value.visible = false
-    tableHover.value.cell = null
-  }
   const click = (event: MouseEvent) => {
     if ((event.target as HTMLElement | null)?.closest('.vditor-toolbar')) {
       window.setTimeout(syncToolbarPosition, 0)
@@ -274,8 +289,13 @@ function bindEditorEnhancements(): void {
   editor.addEventListener('keydown', keydown, true)
   editor.addEventListener('click', click)
   editor.addEventListener('dblclick', dblclick)
-  surface.addEventListener('mousemove', mousemove)
-  surface.addEventListener('mouseleave', mouseleave)
+
+  tableController?.destroy()
+  tableController = createVrindTableController({
+    editor,
+    overlayRoot: surface,
+    onChange: () => window.setTimeout(syncEditorContent, 0),
+  })
 
   // MutationObserver: detect async WYSIWYG / IR code block preview rendering
   if (irObs) irObs.disconnect()
@@ -324,8 +344,8 @@ function bindEditorEnhancements(): void {
     editor.removeEventListener('dblclick', dblclick)
     editor.removeEventListener('mouseup', collapseHandler)
     editor.removeEventListener('keyup', collapseHandler)
-    surface.removeEventListener('mousemove', mousemove)
-    surface.removeEventListener('mouseleave', mouseleave)
+    tableController?.destroy()
+    tableController = undefined
     if (irObs) {
       irObs.disconnect()
       irObs = undefined
@@ -344,7 +364,7 @@ function handleTabKey(event: KeyboardEvent): boolean {
   }
 
   event.preventDefault()
-  vditor.value?.insertValue('    ')
+  vditor.value?.insertValue(props.tab)
   window.setTimeout(syncEditorContent, 0)
   return true
 }
@@ -455,79 +475,6 @@ function syncEditorContent(): void {
   }
 }
 
-function updateTableHover(event: MouseEvent): void {
-  const surface = surfaceRef.value
-  if (!surface) return
-
-  const target = event.target as HTMLElement | null
-  if (target?.closest('.md-editor__table-popover')) return
-
-  const cell = target?.closest('td, th') as HTMLTableCellElement | null
-  if (!cell || !surface.contains(cell)) {
-    tableHover.value.visible = false
-    tableHover.value.cell = null
-    return
-  }
-
-  const cellRect = cell.getBoundingClientRect()
-  const surfaceRect = surface.getBoundingClientRect()
-  tableHover.value = {
-    visible: true,
-    cell,
-    left: Math.min(surfaceRect.width - 120, Math.max(12, cellRect.right - surfaceRect.left - 92)),
-    top: Math.max(12, cellRect.top - surfaceRect.top - 42),
-  }
-}
-
-function insertCol(): void {
-  const cell = tableHover.value.cell
-  const row = cell?.parentElement as HTMLTableRowElement | null
-  const table = cell?.closest('table')
-  if (!cell || !row || !table) return
-
-  const index = Array.from(row.children).indexOf(cell)
-  Array.from(table.rows).forEach((tableRow, rowIndex) => {
-    const targetCell = tableRow.cells[index]
-    targetCell?.insertAdjacentHTML('afterend', rowIndex === 0 ? '<th> </th>' : '<td> </td>')
-  })
-  syncEditorContent()
-}
-
-function insertRow(): void {
-  const cell = tableHover.value.cell
-  const row = cell?.parentElement as HTMLTableRowElement | null
-  if (!cell || !row) return
-
-  const rowHTML = Array.from({ length: row.children.length })
-    .map(() => (cell.tagName === 'TH' ? '<th> </th>' : '<td> </td>'))
-    .join('')
-  row.insertAdjacentHTML('afterend', `<tr>${rowHTML}</tr>`)
-  syncEditorContent()
-}
-
-function deleteCol(): void {
-  const cell = tableHover.value.cell
-  const row = cell?.parentElement as HTMLTableRowElement | null
-  const table = cell?.closest('table')
-  if (!cell || !row || !table) return
-
-  const index = Array.from(row.children).indexOf(cell)
-  Array.from(table.rows).forEach((tableRow) => {
-    tableRow.cells[index]?.remove()
-  })
-  syncEditorContent()
-}
-
-function deleteRow(): void {
-  const cell = tableHover.value.cell
-  const row = cell?.parentElement as HTMLTableRowElement | null
-  const table = cell?.closest('table')
-  if (!cell || !row || !table) return
-  if (table.rows.length <= 1) return
-  row.remove()
-  syncEditorContent()
-}
-
 function toggleHeadingFold(heading: HTMLElement): void {
   const level = Number(heading.tagName.substring(1))
   const hidden = heading.dataset.folded !== 'true'
@@ -558,16 +505,7 @@ function insertCustomTable(rows: number, cols: number): void {
 }
 
 function getToolbarTopOffset(): number {
-  const header = document.querySelector<HTMLElement>('.app-header')
-  if (header) {
-    const headerBottom = header.getBoundingClientRect().bottom
-    // 如果 header 还在视口内，紧贴 header 底部
-    if (headerBottom > 0) {
-      return headerBottom + 8
-    }
-  }
-  // 降级：使用固定值
-  return window.matchMedia('(max-width: 720px)').matches ? 70 : 76
+  return props.toolbarOffset
 }
 
 function resetToolbarPosition(): void {
@@ -585,6 +523,10 @@ function syncToolbarPosition(): void {
   const surface = surfaceRef.value
   const editor = editorRef.value
   const toolbar = editor?.querySelector<HTMLElement>('.vditor-toolbar')
+  if (props.toolbarConfig?.pin) {
+    resetToolbarPosition()
+    return
+  }
   if (!surface || !editor || !toolbar) {
     resetToolbarPosition()
     return
@@ -650,10 +592,45 @@ defineExpose({ getEditorElement, getValue, insertValue, focus })
 watch(resolvedDark, (isDark) => {
   const editor = vditor.value
   if (!editor) return
-  const theme = isDark ? 'dark' : 'classic'
-  const contentTheme = isDark ? 'dark' : 'light'
-  editor.setTheme(theme, contentTheme, 'night-owl')
+  editor.setTheme(isDark ? 'dark' : 'light')
 })
+
+watch(() => props.disabled, (disabled) => {
+  vditor.value?.setDisabled(disabled)
+})
+
+watch(
+  [
+    () => props.height,
+    () => props.minHeight,
+    () => props.width,
+    () => props.mode,
+    () => props.placeholder,
+    () => props.autofocus,
+    () => props.assetBaseUrl,
+    () => props.toolbar,
+    () => props.toolbarConfig,
+    () => props.counter,
+    () => props.outline,
+    () => props.resize,
+    () => props.preview,
+    () => props.typewriterMode,
+    () => props.tab,
+    () => props.icon,
+    () => props.rtl,
+    () => props.undoDelay,
+    () => props.linkOpen,
+    () => props.imagePreview,
+  ],
+  () => {
+    if (!contentInitialized) return
+    const value = getValue()
+    contentInitialized = false
+    initEditor(value)
+    contentInitialized = true
+  },
+  { deep: true },
+)
 
 watch(
   () => props.modelValue,
@@ -676,7 +653,6 @@ onMounted(() => {
   window.addEventListener('scroll', scrollHandler, { passive: true })
   window.addEventListener('resize', resizeHandler)
   nextTick(() => {
-    window.scrollTo(0, 0)
     syncToolbarPosition()
   })
 })
@@ -694,27 +670,24 @@ onUnmounted(() => {
 <template>
   <div
     ref="surfaceRef"
-    class="md-editor"
+    class="md-editor vrind-theme"
     :class="{
       'md-editor--toolbar-fixed': toolbarFixed,
       'md-editor--disabled': disabled,
+      'vrind-theme--dark': resolvedDark,
     }"
   >
-    <div ref="editorRef" class="md-editor__container" :style="{ minHeight: editorMinHeight }"></div>
+    <div
+      ref="editorRef"
+      class="md-editor__container"
+      :style="{
+        minHeight: editorMinHeight,
+        '--vrind-editor-min-height': editorMinHeight,
+      }"
+    ></div>
 
     <div class="md-editor__footer">
       <div class="md-editor__word-count">{{ wordCount }} chars</div>
-    </div>
-
-    <div
-      v-if="tableHover.visible"
-      class="md-editor__table-popover"
-      :style="tablePopoverStyle"
-    >
-      <button type="button" @mousedown.prevent @click="insertCol">+ Col</button>
-      <button type="button" @mousedown.prevent @click="insertRow">+ Row</button>
-      <button type="button" @mousedown.prevent @click="deleteCol">- Col</button>
-      <button type="button" @mousedown.prevent @click="deleteRow">- Row</button>
     </div>
 
     <!-- 表格插入弹窗 -->
@@ -770,35 +743,6 @@ onUnmounted(() => {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 1px;
-}
-
-.md-editor__table-popover {
-  position: absolute;
-  z-index: 90;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid var(--line-color);
-  background: var(--modal-bg);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
-}
-
-.md-editor__table-popover button {
-  border: 1px solid var(--line-color);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  padding: 5px 8px;
-  cursor: pointer;
-  font-family: 'Lato', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.md-editor__table-popover button:hover {
-  border-color: var(--accent-color);
-  color: var(--accent-color);
 }
 
 /* 表格插入弹窗 */
@@ -860,27 +804,24 @@ onUnmounted(() => {
   border-color: var(--text-primary);
 }
 
-/* Vditor 样式覆盖 */
 :deep(.vditor) {
-  border: 0 !important;
-  background: transparent !important;
+  border: 0;
+  overflow: visible;
 }
 
 :deep(.vditor-toolbar) {
-  border-bottom: 1px solid var(--line-color) !important;
-  background: var(--bg-primary) !important;
   position: relative;
 }
 
 /* 工具栏悬浮：超出编辑器范围时固定在页面顶部 */
 :deep(.vditor-toolbar--page-fixed) {
-  position: fixed !important;
-  z-index: 400 !important;
+  position: fixed;
+  z-index: 400;
   box-sizing: border-box;
   transition:
     box-shadow 0.2s ease,
     opacity 0.2s ease;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
 }
 
 .md-editor--toolbar-fixed :deep(.vditor-content) {
@@ -888,26 +829,19 @@ onUnmounted(() => {
 }
 
 :deep(.vditor-content) {
-  background: transparent !important;
-  min-height: 680px !important;
-  height: auto !important;
-  overflow: visible !important;
+  min-height: var(--vrind-editor-min-height);
+  overflow: visible;
 }
 
 :deep(.vditor-ir),
 :deep(.vditor-sv),
 :deep(.vditor-wysiwyg) {
-  min-height: 680px !important;
-  height: auto !important;
-  overflow: visible !important;
+  min-height: var(--vrind-editor-min-height);
+  overflow: visible;
 }
 
 :deep(.vditor-reset) {
-  color: var(--text-primary) !important;
-  font-family: 'Lato', sans-serif !important;
-  font-size: 1.02rem !important;
-  line-height: 1.68 !important;
-  min-height: 640px !important;
+  min-height: var(--vrind-editor-min-height);
 }
 
 :deep(.heading-folded)::after {
