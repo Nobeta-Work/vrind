@@ -10,7 +10,7 @@
     "rootDir": "src",
     "baseUrl": ".",
     "paths": {
-      "@vrind/core": ["../core/dist/index.d.ts"]
+      "@nobeta/vrind-core": ["../core/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.vue"]

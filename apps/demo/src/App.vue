@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useTheme } from '@/composables/useTheme'
-import { VrindEditor, VrindPreview, type VrindToolbarItem } from '@vrind/vue'
+import { VrindEditor, VrindPreview, type VrindToolbarItem } from '@nobeta/vrind'
 import EditorSettingsPanel from '@/components/EditorSettingsPanel.vue'
 import {
   createDefaultEditorSettings,

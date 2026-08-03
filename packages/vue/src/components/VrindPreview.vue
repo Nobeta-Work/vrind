@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { decorateMarkdownContent, renderVrindPreview } from '@vrind/core'
+import { decorateMarkdownContent, renderVrindPreview } from '@nobeta/vrind-core'
 import { usePreferredDark } from '../composables/usePreferredDark'
 
 const props = withDefaults(defineProps<{

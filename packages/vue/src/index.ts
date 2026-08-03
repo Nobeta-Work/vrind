@@ -21,7 +21,7 @@ export type {
   VrindToolbarItem,
   VrindToolbarItemConfig,
   VrindUploadAdapter,
-} from '@vrind/core'
+} from '@nobeta/vrind-core'
 
 export default {
   install(app: App): void {

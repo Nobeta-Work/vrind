@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
-import { VrindEditor } from '@vrind/vue'
-import '@vrind/vue/style.css'
+import { VrindEditor } from '@nobeta/vrind'
+import '@nobeta/vrind/style.css'
 
 import App from './App.vue'
 import './style.scss'

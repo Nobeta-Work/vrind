@@ -8,15 +8,15 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace @vrind/demo",
+    "dev": "npm run dev --workspace @nobeta/vrind-demo",
     "build": "npm run build --workspaces --if-present",
-    "build:core": "npm run build --workspace @vrind/core",
-    "build:vue": "npm run build --workspace @vrind/vue",
-    "build:demo": "npm run build --workspace @vrind/demo",
-    "build:app": "npm run build --workspace @vrind/app",
-    "preview": "npm run preview --workspace @vrind/demo",
+    "build:core": "npm run build --workspace @nobeta/vrind-core",
+    "build:vue": "npm run build --workspace @nobeta/vrind",
+    "build:demo": "npm run build --workspace @nobeta/vrind-demo",
+    "build:app": "npm run build --workspace vrind-app",
+    "preview": "npm run preview --workspace @nobeta/vrind-demo",
     "test": "npm run test --workspaces --if-present",
-    "package:win": "npm run package:win --workspace @vrind/app"
+    "package:win": "npm run package:win --workspace vrind-app"
   },
   "devDependencies": {
     "@types/node": "^24.6.0",

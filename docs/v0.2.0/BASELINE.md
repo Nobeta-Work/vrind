@@ -31,4 +31,4 @@ The runtime Vditor assets under `public/dist` are not included in these two figu
 - Preserve WYSIWYG, IR and SV behavior while establishing the fork.
 - Optimize WYSIWYG first, based on measurements rather than rewrite assumptions.
 - Keep `vditor@3.11.2` only inside an explicitly marked transitional adapter until the forked modules replace it.
-- Do not expose Vditor types through `@vrind/core` or `@vrind/vue` public APIs.
+- Do not expose Vditor types through `@nobeta/vrind-core` or `@nobeta/vrind` public APIs.

@@ -11,7 +11,7 @@ export default defineConfig({
       fileName: 'vrind-vue',
     },
     rollupOptions: {
-      external: ['vue', '@vrind/core'],
+      external: ['vue', '@nobeta/vrind-core'],
     },
     cssCodeSplit: false,
   },

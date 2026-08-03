@@ -26,7 +26,7 @@ import {
   type VrindTableController,
   type VrindToolbarConfig,
   type VrindToolbarItem,
-} from '@vrind/core'
+} from '@nobeta/vrind-core'
 import { usePreferredDark } from '../composables/usePreferredDark'
 
 const props = withDefaults(defineProps<{

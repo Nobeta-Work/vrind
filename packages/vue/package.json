@@ -1,8 +1,12 @@
 {
-  "name": "@vrind/vue",
+  "name": "@nobeta/vrind",
   "version": "0.2.0",
   "description": "Vue 3 components for Vrind",
+  "license": "MIT",
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": ["**/*.css", "**/*.scss"],
   "main": "./dist/vrind-vue.js",
   "module": "./dist/vrind-vue.js",
@@ -14,13 +18,13 @@
     },
     "./style.css": "./dist/vrind-vue.css"
   },
-  "files": ["dist"],
+  "files": ["dist", "LICENSE"],
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@vrind/core": "0.2.0"
+    "@nobeta/vrind-core": "0.2.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

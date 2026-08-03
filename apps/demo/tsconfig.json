@@ -5,8 +5,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@vrind/vue": ["../../packages/vue/dist/types/index.d.ts"],
-      "@vrind/core": ["../../packages/core/dist/index.d.ts"]
+      "@nobeta/vrind": ["../../packages/vue/dist/types/index.d.ts"],
+      "@nobeta/vrind-core": ["../../packages/core/dist/index.d.ts"]
     },
     "types": ["node", "vite/client"]
   },
