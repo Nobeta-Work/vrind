@@ -1,8 +1,6 @@
 # Vrind
 
-Vrind 是面向 Vue 3 的 Markdown 编辑器组件。
-
-v0.2.0 正在从单体 Vue 应用迁移为独立核心、Vue 组件和 Vite 演示站组成的 npm workspace。
+Vrind 是面向浏览器的代码特化、富文本、格式增强的  Markdown 编辑器组件。
 
 ## 安装
 

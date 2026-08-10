@@ -1,6 +1,6 @@
 {
   "name": "@nobeta/vrind-core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Framework-independent editor core for Vrind",
   "license": "MIT",
   "type": "module",
@@ -12,6 +12,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "vrind-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }

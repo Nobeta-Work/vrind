@@ -184,6 +184,7 @@ export function createVrindEditor(
       mode: options.preview?.mode ?? 'both',
       delay: options.preview?.delay ?? 1000,
       maxWidth: options.preview?.maxWidth ?? 800,
+      markdown: { mark: true },
       theme: {
         current: theme,
         path: contentThemePath(assetBaseUrl),
@@ -253,6 +254,7 @@ export async function renderVrindPreview(
       path: contentThemePath(assetBaseUrl),
     },
     hljs: { style: 'night-owl' },
+    markdown: { mark: true },
     anchor: 0,
     after: () => options.onRendered?.(element),
   }

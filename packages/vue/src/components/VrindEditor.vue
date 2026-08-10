@@ -10,13 +10,16 @@ import {
 } from 'vue'
 import {
   createVrindEditor,
+  createVrindMarkdownRuntime,
   createVrindTableController,
   decorateIrCaptions,
   decorateIrCodeBlocks,
   decorateMarkdownContent,
   decorateWysiwygCaptions,
   decorateWysiwygCodeBlocks,
+  handleVrindEditorKeydown,
   type VrindEditorHandle,
+  type VrindMarkdownRuntimeController,
   type VrindEditorMode,
   type VrindEditorPreviewOptions,
   type VrindCounterOptions,
@@ -99,6 +102,7 @@ let wysiwygDecoTimer: number | undefined
 let irDecoTimer: number | undefined
 let irObs: MutationObserver | undefined
 let tableController: VrindTableController | undefined
+let markdownRuntime: VrindMarkdownRuntimeController | undefined
 let isInternalUpdate = false
 
 const editorMinHeight = computed(() =>
@@ -116,6 +120,8 @@ function destroyEditor(): void {
   editorCleanup.value = null
   tableController?.destroy()
   tableController = undefined
+  markdownRuntime?.destroy()
+  markdownRuntime = undefined
   if (irObs) {
     irObs.disconnect()
     irObs = undefined
@@ -269,7 +275,14 @@ function bindEditorEnhancements(): void {
   editorCleanup.value?.()
 
   const keydown = (event: KeyboardEvent) => {
-    if (handleTabKey(event)) return
+    if (handleVrindEditorKeydown(event, {
+      editor,
+      insertText: (value) => {
+        vditor.value?.insertValue(value)
+        window.setTimeout(syncEditorContent, 0)
+      },
+      tab: props.tab,
+    })) return
     handlePairKey(event)
   }
   const click = (event: MouseEvent) => {
@@ -296,6 +309,8 @@ function bindEditorEnhancements(): void {
     overlayRoot: surface,
     onChange: () => window.setTimeout(syncEditorContent, 0),
   })
+  markdownRuntime?.destroy()
+  markdownRuntime = createVrindMarkdownRuntime(editor)
 
   // MutationObserver: detect async WYSIWYG / IR code block preview rendering
   if (irObs) irObs.disconnect()
@@ -346,27 +361,13 @@ function bindEditorEnhancements(): void {
     editor.removeEventListener('keyup', collapseHandler)
     tableController?.destroy()
     tableController = undefined
+    markdownRuntime?.destroy()
+    markdownRuntime = undefined
     if (irObs) {
       irObs.disconnect()
       irObs = undefined
     }
   }
-}
-
-function handleTabKey(event: KeyboardEvent): boolean {
-  if (event.key !== 'Tab' || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) {
-    return false
-  }
-
-  const selection = window.getSelection()
-  if (!selection || selection.rangeCount === 0 || !editorRef.value?.contains(selection.anchorNode)) {
-    return false
-  }
-
-  event.preventDefault()
-  vditor.value?.insertValue(props.tab)
-  window.setTimeout(syncEditorContent, 0)
-  return true
 }
 
 function handlePairKey(event: KeyboardEvent): void {

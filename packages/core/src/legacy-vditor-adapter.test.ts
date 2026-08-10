@@ -28,7 +28,8 @@ vi.mock('vditor', () => ({
   },
 }))
 
-import { createVrindEditor } from './legacy-vditor-adapter'
+import Vditor from 'vditor'
+import { createVrindEditor, renderVrindPreview } from './legacy-vditor-adapter'
 
 describe('legacy Vditor adapter', () => {
   beforeEach(() => {
@@ -48,7 +49,20 @@ describe('legacy Vditor adapter', () => {
       mode: 'both',
       delay: 1000,
       maxWidth: 800,
+      markdown: { mark: true },
     })
+  })
+
+  it('enables highlighted text in standalone previews', async () => {
+    const element = document.createElement('div')
+
+    await renderVrindPreview(element, '==highlighted==')
+
+    expect(Vditor.preview).toHaveBeenCalledWith(
+      element,
+      '==highlighted==',
+      expect.objectContaining({ markdown: { mark: true } }),
+    )
   })
 
   it('forwards supported editor capability options to Vditor', () => {

@@ -55,6 +55,22 @@
     --vrind-table-even: rgba(0, 0, 0, 0.015);
     --vrind-table-hover: rgba(0, 109, 119, 0.04);
     --vrind-table-shadow: 0 16px 36px rgba(0, 0, 0, 0.05);
+    --vrind-highlight-bg: rgba(255, 214, 10, 0.42);
+    --vrind-callout-surface: #fff;
+    --vrind-callout-note: #448aff;
+    --vrind-callout-abstract: #00b8d4;
+    --vrind-callout-info: #00b8d4;
+    --vrind-callout-todo: #448aff;
+    --vrind-callout-tip: #00bfa5;
+    --vrind-callout-success: #00c853;
+    --vrind-callout-question: #ff9100;
+    --vrind-callout-warning: #ff9100;
+    --vrind-callout-failure: #ff5252;
+    --vrind-callout-danger: #ff1744;
+    --vrind-callout-bug: #f50057;
+    --vrind-callout-example: #7c4dff;
+    --vrind-callout-quote: #607d8b;
+    --vrind-task-muted: #7a7f87;
   }
 
   .vrind-theme.vrind-theme--dark {
@@ -68,6 +84,9 @@
     --vrind-table-even: rgba(255, 255, 255, 0.02);
     --vrind-table-hover: rgba(131, 197, 190, 0.06);
     --vrind-table-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+    --vrind-highlight-bg: rgba(255, 214, 10, 0.3);
+    --vrind-callout-surface: #11151b;
+    --vrind-task-muted: #9aa3ad;
   }
 
   .vrind-theme.vditor-reset,
@@ -142,12 +161,14 @@
     table {
       display: table;
       width: 100%;
+      max-width: 100%;
       margin: 1.6rem 0;
       overflow: hidden;
       border: 1px solid var(--vrind-table-border);
       border-collapse: separate;
-      border-radius: 18px;
+      border-radius: 0;
       border-spacing: 0;
+      table-layout: fixed;
       background-color: var(--vrind-table-bg);
       box-shadow: var(--vrind-table-shadow);
     }
@@ -158,6 +179,9 @@
       border-right: 1px solid var(--vrind-table-border);
       border-bottom: 1px solid var(--vrind-table-border);
       background-color: transparent;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
       text-align: left;
       vertical-align: top;
     }
@@ -188,9 +212,289 @@
       background-color: var(--vrind-table-hover);
     }
 
+    mark {
+      padding: 0.06em 0.16em;
+      border-radius: 0.16em;
+      background: var(--vrind-highlight-bg);
+      color: inherit;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .language-markmap {
+      height: clamp(480px, 65vh, 720px);
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .language-markmap > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     input[type='checkbox'] {
       accent-color: var(--accent-color);
     }
+
+    li[data-vrind-task-status] {
+      list-style: none;
+    }
+
+    .vrind-task-marker,
+    input[data-vrind-task-marker] {
+      width: 0.95rem;
+      height: 0.95rem;
+      margin: 0 0.4rem 0 -1.4rem;
+      vertical-align: -0.04rem;
+    }
+
+    .vrind-task-marker {
+      display: inline-grid;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1.25px solid currentColor;
+      border-radius: 0.25rem;
+      color: var(--vrind-task-muted);
+      font: 700 0.62rem/1 system-ui, sans-serif;
+    }
+
+    .vrind-task-marker::before {
+      content: attr(data-vrind-task-marker);
+    }
+
+    [data-vrind-task-status=' '] .vrind-task-marker::before { content: ''; }
+    [data-vrind-task-status='x'] .vrind-task-marker::before { content: '✓'; }
+    [data-vrind-task-status='/'] .vrind-task-marker::before { content: '◐'; }
+    [data-vrind-task-status='-'] .vrind-task-marker::before { content: '–'; }
+    [data-vrind-task-status='>'] .vrind-task-marker::before { content: '→'; }
+    [data-vrind-task-status='<'] .vrind-task-marker::before { content: '←'; }
+    [data-vrind-task-status='i'] .vrind-task-marker::before { content: 'i'; }
+    [data-vrind-task-status='S'] .vrind-task-marker::before { content: '$'; }
+    [data-vrind-task-status='*'] .vrind-task-marker::before { content: '★'; }
+    [data-vrind-task-status='b'] .vrind-task-marker::before { content: '◆'; }
+    [data-vrind-task-status='""'] .vrind-task-marker::before { content: '❞'; }
+    [data-vrind-task-status='l'] .vrind-task-marker::before { content: '⌖'; }
+    [data-vrind-task-status='p'] .vrind-task-marker::before { content: '+'; }
+    [data-vrind-task-status='c'] .vrind-task-marker::before { content: '−'; }
+    [data-vrind-task-status='u'] .vrind-task-marker::before { content: '↑'; }
+    [data-vrind-task-status='d'] .vrind-task-marker::before { content: '↓'; }
+    [data-vrind-task-status='r'] .vrind-task-marker::before { content: '§'; }
+    [data-vrind-task-status='t'] .vrind-task-marker::before { content: '◷'; }
+
+    .vrind-task-marker:is([data-vrind-task-marker='x'], [data-vrind-task-marker='p'], [data-vrind-task-marker='u']) {
+      color: var(--vrind-callout-success);
+    }
+    .vrind-task-marker:is([data-vrind-task-marker='!'], [data-vrind-task-marker='c'], [data-vrind-task-marker='d']) {
+      color: var(--vrind-callout-danger);
+    }
+    .vrind-task-marker:is([data-vrind-task-marker='?'], [data-vrind-task-marker='/'], [data-vrind-task-marker='t']) {
+      color: var(--vrind-callout-question);
+    }
+    .vrind-task-marker:is([data-vrind-task-marker='i'], [data-vrind-task-marker='I'], [data-vrind-task-marker='n']) {
+      color: var(--vrind-callout-info);
+    }
+    .vrind-task-marker:is([data-vrind-task-marker='*'], [data-vrind-task-marker='b'], [data-vrind-task-marker='l']) {
+      color: var(--vrind-callout-example);
+    }
+
+    .vrind-callout,
+    .vrind-runtime-callout {
+      --vrind-callout-color: var(--vrind-callout-note);
+      position: relative;
+      margin: 1rem 0;
+      padding: 0.85rem 1rem;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0.45rem;
+      background: color-mix(in srgb, var(--vrind-callout-color) 11%, var(--vrind-callout-surface));
+    }
+
+    .vrind-callout[data-vrind-callout='abstract'] { --vrind-callout-color: var(--vrind-callout-abstract); }
+    .vrind-callout[data-vrind-callout='info'] { --vrind-callout-color: var(--vrind-callout-info); }
+    .vrind-callout[data-vrind-callout='todo'] { --vrind-callout-color: var(--vrind-callout-todo); }
+    .vrind-callout[data-vrind-callout='tip'] { --vrind-callout-color: var(--vrind-callout-tip); }
+    .vrind-callout[data-vrind-callout='success'] { --vrind-callout-color: var(--vrind-callout-success); }
+    .vrind-callout[data-vrind-callout='question'] { --vrind-callout-color: var(--vrind-callout-question); }
+    .vrind-callout[data-vrind-callout='warning'] { --vrind-callout-color: var(--vrind-callout-warning); }
+    .vrind-callout[data-vrind-callout='failure'] { --vrind-callout-color: var(--vrind-callout-failure); }
+    .vrind-callout[data-vrind-callout='danger'] { --vrind-callout-color: var(--vrind-callout-danger); }
+    .vrind-callout[data-vrind-callout='bug'] { --vrind-callout-color: var(--vrind-callout-bug); }
+    .vrind-callout[data-vrind-callout='example'] { --vrind-callout-color: var(--vrind-callout-example); }
+    .vrind-callout[data-vrind-callout='quote'] { --vrind-callout-color: var(--vrind-callout-quote); }
+
+    .vrind-runtime-callout[data-vrind-runtime-callout='abstract'] { --vrind-callout-color: var(--vrind-callout-abstract); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='info'] { --vrind-callout-color: var(--vrind-callout-info); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='todo'] { --vrind-callout-color: var(--vrind-callout-todo); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='tip'] { --vrind-callout-color: var(--vrind-callout-tip); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='success'] { --vrind-callout-color: var(--vrind-callout-success); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='question'] { --vrind-callout-color: var(--vrind-callout-question); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='warning'] { --vrind-callout-color: var(--vrind-callout-warning); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='failure'] { --vrind-callout-color: var(--vrind-callout-failure); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='danger'] { --vrind-callout-color: var(--vrind-callout-danger); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='bug'] { --vrind-callout-color: var(--vrind-callout-bug); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='example'] { --vrind-callout-color: var(--vrind-callout-example); }
+    .vrind-runtime-callout[data-vrind-runtime-callout='quote'] { --vrind-callout-color: var(--vrind-callout-quote); }
+
+    .vrind-callout__title {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--vrind-callout-color);
+      font: inherit;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    button.vrind-callout__title { cursor: pointer; }
+
+    .vrind-callout__icon::before {
+      content: '●';
+      display: block;
+      width: 1rem;
+      text-align: center;
+    }
+
+    [data-vrind-callout='abstract'] .vrind-callout__icon::before { content: '≡'; }
+    [data-vrind-callout='info'] .vrind-callout__icon::before { content: 'i'; }
+    [data-vrind-callout='todo'] .vrind-callout__icon::before { content: '✓'; }
+    [data-vrind-callout='tip'] .vrind-callout__icon::before { content: '◆'; }
+    [data-vrind-callout='success'] .vrind-callout__icon::before { content: '✓'; }
+    [data-vrind-callout='question'] .vrind-callout__icon::before { content: '?'; }
+    [data-vrind-callout='warning'] .vrind-callout__icon::before { content: '!'; }
+    [data-vrind-callout='failure'] .vrind-callout__icon::before { content: '×'; }
+    [data-vrind-callout='danger'] .vrind-callout__icon::before { content: '⚡'; }
+    [data-vrind-callout='bug'] .vrind-callout__icon::before { content: '※'; }
+    [data-vrind-callout='example'] .vrind-callout__icon::before { content: '◇'; }
+    [data-vrind-callout='quote'] .vrind-callout__icon::before { content: '❞'; }
+
+    .vrind-callout__label { flex: 1; }
+    .vrind-callout__fold::before { content: '⌄'; }
+    .vrind-callout--collapsed .vrind-callout__fold::before { content: '›'; }
+    .vrind-callout--collapsed > .vrind-callout__content { display: none; }
+
+    .vrind-callout__content {
+      margin-top: 0.15rem;
+    }
+
+    .vrind-callout__content > :first-child {
+      margin-top: 0;
+      padding-top: 0;
+    }
+    .vrind-callout__content > :last-child { margin-bottom: 0; }
+    .vrind-callout .vrind-callout { margin: 0.35rem 0 0; }
+
+    .vrind-runtime-task:not(.vrind-runtime--editing) {
+      font-size: 0;
+      list-style: none;
+    }
+
+    .vrind-runtime-task:not(.vrind-runtime--editing)::before {
+      content: attr(data-vrind-runtime-task-status);
+      display: inline-grid;
+      width: 0.95rem;
+      height: 0.95rem;
+      margin: 0 0.4rem 0 -1.4rem;
+      place-items: center;
+      border: 1.25px solid currentColor;
+      border-radius: 0.25rem;
+      color: var(--vrind-task-muted);
+      font: 700 0.62rem/1 system-ui, sans-serif;
+      vertical-align: -0.04rem;
+    }
+
+    .vrind-runtime-task:not(.vrind-runtime--editing)::after {
+      content: attr(data-vrind-runtime-task-label);
+      font-size: 1rem;
+    }
+
+    .vrind-runtime-task[data-vrind-runtime-task-status=' ']:not(.vrind-runtime--editing)::before { content: ''; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='x']:not(.vrind-runtime--editing)::before { content: '✓'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='/']:not(.vrind-runtime--editing)::before { content: '◐'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='-']:not(.vrind-runtime--editing)::before { content: '–'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='>']:not(.vrind-runtime--editing)::before { content: '→'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='<']:not(.vrind-runtime--editing)::before { content: '←'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='i']:not(.vrind-runtime--editing)::before { content: 'i'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='S']:not(.vrind-runtime--editing)::before { content: '$'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='*']:not(.vrind-runtime--editing)::before { content: '★'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='b']:not(.vrind-runtime--editing)::before { content: '◆'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='""']:not(.vrind-runtime--editing)::before { content: '❞'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='l']:not(.vrind-runtime--editing)::before { content: '⌖'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='p']:not(.vrind-runtime--editing)::before { content: '+'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='c']:not(.vrind-runtime--editing)::before { content: '−'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='u']:not(.vrind-runtime--editing)::before { content: '↑'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='d']:not(.vrind-runtime--editing)::before { content: '↓'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='r']:not(.vrind-runtime--editing)::before { content: '§'; }
+    .vrind-runtime-task[data-vrind-runtime-task-status='t']:not(.vrind-runtime--editing)::before { content: '◷'; }
+
+    .vrind-runtime-task:is([data-vrind-runtime-task-status='x'], [data-vrind-runtime-task-status='p'], [data-vrind-runtime-task-status='u']):not(.vrind-runtime--editing)::before {
+      color: var(--vrind-callout-success);
+    }
+    .vrind-runtime-task:is([data-vrind-runtime-task-status='!'], [data-vrind-runtime-task-status='c'], [data-vrind-runtime-task-status='d']):not(.vrind-runtime--editing)::before {
+      color: var(--vrind-callout-danger);
+    }
+    .vrind-runtime-task:is([data-vrind-runtime-task-status='?'], [data-vrind-runtime-task-status='/'], [data-vrind-runtime-task-status='t']):not(.vrind-runtime--editing)::before {
+      color: var(--vrind-callout-question);
+    }
+    .vrind-runtime-task:is([data-vrind-runtime-task-status='i'], [data-vrind-runtime-task-status='I'], [data-vrind-runtime-task-status='n']):not(.vrind-runtime--editing)::before {
+      color: var(--vrind-callout-info);
+    }
+    .vrind-runtime-task:is([data-vrind-runtime-task-status='*'], [data-vrind-runtime-task-status='b'], [data-vrind-runtime-task-status='l']):not(.vrind-runtime--editing)::before {
+      color: var(--vrind-callout-example);
+    }
+
+    .vrind-runtime-callout:not(.vrind-runtime--editing) > [data-vrind-runtime-callout-title]:first-child {
+      margin: 0;
+      font-size: 0;
+    }
+
+    .vrind-runtime-callout:not(.vrind-runtime--editing) > [data-vrind-runtime-callout-title]:first-child::before {
+      content: attr(data-vrind-runtime-callout-title);
+      display: block;
+      color: var(--vrind-callout-color);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .vrind-runtime-callout:not(.vrind-runtime--editing) > [data-vrind-runtime-callout-body]:first-child::after {
+      content: attr(data-vrind-runtime-callout-body);
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 1rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .vrind-runtime-callout:not(.vrind-runtime--editing) > [data-vrind-runtime-callout-body='']:first-child::after {
+      display: none;
+    }
+
+    .vrind-runtime-callout > [data-vrind-runtime-callout-title]:first-child + * {
+      margin-top: 0.15rem;
+    }
+
+    .vrind-runtime-callout > :last-child { margin-bottom: 0; }
+    .vrind-runtime-callout .vrind-runtime-callout { margin: 0.35rem 0 0; }
+
+    .vrind-runtime-callout[data-vrind-runtime-callout-fold]::after {
+      content: '⌄';
+      position: absolute;
+      top: 0.85rem;
+      right: 1rem;
+      color: var(--vrind-callout-color);
+      font: 700 1rem/1 system-ui, sans-serif;
+      pointer-events: none;
+    }
+
+    .vrind-runtime-callout--collapsed[data-vrind-runtime-callout-fold]::after { content: '›'; }
+    .vrind-runtime-callout--collapsed > :not(:first-child) { display: none; }
+    .vrind-runtime-callout--collapsed:not(.vrind-runtime--editing) > :first-child::after { display: none; }
   }
 
   .vrind-theme :is(

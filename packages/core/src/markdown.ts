@@ -1,3 +1,5 @@
+import { decorateCallouts, decorateTaskLists } from './markdown-features'
+
 const PREVIEW_ROOT_SELECTOR = '.vditor-reset, .vditor-preview .vditor-reset, .vditor-preview__content, .vditor-ir__preview, .vditor-wysiwyg__preview'
 
 const SPECIAL_RENDER_LANGUAGES = new Set([
@@ -116,6 +118,8 @@ export const decorateMarkdownContent = (root?: ParentNode | null) => {
   containers.forEach((container) => {
     decorateCodeBlocks(container)
     decorateImageCaptions(container)
+    decorateTaskLists(container)
+    decorateCallouts(container)
   })
 }
 

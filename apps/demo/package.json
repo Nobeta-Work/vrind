@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm run build:assets --workspace @nobeta/vrind",
     "dev": "vite",
+    "prebuild": "npm run build:assets --workspace @nobeta/vrind",
     "build": "vue-tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview"
   },

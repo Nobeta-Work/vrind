@@ -1,20 +1,20 @@
 {
   "name": "vrind-workspace",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace @nobeta/vrind-demo",
+    "dev": "npm run dev --workspace @nobeta/vrind-demo --",
     "build": "npm run build --workspaces --if-present",
     "build:core": "npm run build --workspace @nobeta/vrind-core",
     "build:vue": "npm run build --workspace @nobeta/vrind",
     "build:demo": "npm run build --workspace @nobeta/vrind-demo",
     "build:app": "npm run build --workspace vrind-app",
-    "preview": "npm run preview --workspace @nobeta/vrind-demo",
+    "preview": "npm run preview --workspace @nobeta/vrind-demo --",
     "test": "npm run test --workspaces --if-present",
     "package:win": "npm run package:win --workspace vrind-app"
   },

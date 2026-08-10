@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { vrindAssets } from '@nobeta/vrind/vite'
 
 export default defineConfig({
-  plugins: [vue()],
-  publicDir: resolve(__dirname, '../../public'),
+  plugins: [vue(), vrindAssets()],
   resolve: {
     // Consume workspace packages through their public exports without requiring
     // prebuilt dist files. Published consumers continue to use the dist entry.

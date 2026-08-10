@@ -13,6 +13,16 @@ export {
 
 export { createVrindTableController } from './table-controller'
 
+export {
+  createVrindMarkdownRuntime,
+  decorateCallouts,
+  decorateRuntimeMarkdownFeatures,
+  decorateTaskLists,
+} from './markdown-features'
+export type { VrindMarkdownRuntimeController } from './markdown-features'
+export { handleVrindEditorKeydown } from './editor-keyboard'
+export type { VrindEditorKeyboardOptions } from './editor-keyboard'
+
 export type {
   VrindEditorHandle,
   VrindEditorPreviewOptions,
