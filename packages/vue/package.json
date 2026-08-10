@@ -20,11 +20,16 @@
     "./style.css": {
       "vrind-source": "./src/style.scss",
       "default": "./dist/vrind-vue.css"
+    },
+    "./vite": {
+      "types": "./vite.d.ts",
+      "import": "./vite.mjs"
     }
   },
-  "files": ["dist", "LICENSE"],
+  "files": ["dist", "LICENSE", "README.md", "vite.d.ts", "vite.mjs"],
   "scripts": {
-    "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly",
+    "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly && npm run build:assets",
+    "build:assets": "node scripts/copy-vditor-assets.mjs",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -38,6 +43,7 @@
     "sass": "^1.97.3",
     "typescript": "~5.9.3",
     "vite": "^7.1.7",
+    "vditor": "3.11.2",
     "vue": "^3.5.22",
     "vue-tsc": "^3.1.0"
   }
