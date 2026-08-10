@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [vue()],
   publicDir: resolve(__dirname, '../../public'),
   resolve: {
+    // Consume workspace packages through their public exports without requiring
+    // prebuilt dist files. Published consumers continue to use the dist entry.
+    conditions: ['vrind-source'],
     alias: {
       '@': resolve(__dirname, './src'),
     },
@@ -16,4 +19,5 @@ export default defineConfig({
       allow: [resolve(__dirname, '../..')],
     },
   },
+  base: '/vrind/',
 })

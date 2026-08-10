@@ -14,7 +14,9 @@ type DemoMode = 'edit' | 'preview' | 'split'
 
 const { isDark } = useTheme()
 const currentMode = ref<DemoMode>('split')
-const editorContent = ref(exampleContent)
+const assetBaseUrl = import.meta.env.BASE_URL.replace(/\/+$/, '')
+const initialContent = typeof exampleContent === 'string' ? exampleContent : ''
+const editorContent = ref(initialContent)
 const editorSettings = reactive(createDefaultEditorSettings())
 
 const toolbar = computed<VrindToolbarItem[]>(() => {
@@ -78,7 +80,7 @@ function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
     <header class="app-header">
       <div class="app-header__left">
         <h1 class="app-title">Vrind</h1>
-        <span class="app-subtitle">Vditor 组件演示 v0.2.0</span>
+        <span class="app-subtitle">Vrind 组件演示 v0.2.1</span>
       </div>
       <div class="app-header__center">
         <button
@@ -109,6 +111,7 @@ function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
             <VrindEditor
               v-model="editorContent"
               :is-dark="isDark"
+              :asset-base-url="assetBaseUrl"
               :toolbar="toolbar"
               :height="editorHeight"
               :mode="editorSettings.editorMode"
@@ -138,18 +141,31 @@ function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
 
       <!-- 预览模式 -->
       <div v-else-if="currentMode === 'preview'" class="demo-panel demo-panel--preview">
-        <VrindPreview :content="editorContent" :is-dark="isDark" />
+        <VrindPreview
+          :content="editorContent"
+          :is-dark="isDark"
+          :asset-base-url="assetBaseUrl"
+        />
       </div>
 
       <!-- 对照模式 -->
       <div v-else class="demo-panel demo-panel--split">
         <div class="split-pane split-pane--editor">
           <div class="split-pane__label">编辑</div>
-          <VrindEditor v-model="editorContent" :is-dark="isDark" :toolbar-offset="64" />
+          <VrindEditor
+            v-model="editorContent"
+            :is-dark="isDark"
+            :asset-base-url="assetBaseUrl"
+            :toolbar-offset="64"
+          />
         </div>
         <div class="split-pane split-pane--preview">
           <div class="split-pane__label">预览</div>
-          <VrindPreview :content="editorContent" :is-dark="isDark" />
+          <VrindPreview
+            :content="editorContent"
+            :is-dark="isDark"
+            :asset-base-url="assetBaseUrl"
+          />
         </div>
       </div>
     </main>
