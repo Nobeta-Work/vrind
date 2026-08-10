@@ -1,9 +1,21 @@
 # Vrind
 
-[![npm version](https://img.shields.io/npm/v/@nobeta/vrind.svg)](https://www.npmjs.com/package/@nobeta/vrind)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+<p align="center">
+    <img src="public/logo.png" width="30%"/>
+</p>
+
+<p align="center">
+    <a href="https://www.npmjs.com/package/@nobeta/vrind">
+        <img src="https://img.shields.io/npm/v/@nobeta/vrind.svg" alt="npm version"/>
+    </a>
+    <a href="./LICENSE">
+        <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"/>
+    </a>
+</p>
 
 Vrind 是面向浏览器的代码特化、富文本与 Markdown 格式增强编辑器。它提供 Vue 3 组件、框架无关的 Core API，以及所见即所得、即时渲染和分屏预览等编辑模式。
+
+> 该项目基于 [Vditor](https://github.com/Vanessa219/vditor) 开发，可见参数暂且参考 Vditor 配置。
 
 ## v0.2.1
 
@@ -115,57 +127,6 @@ npm run build:vue
 npm run build:demo
 npm test
 ```
-
-## v0.2.1 发布检查清单
-
-发布命令应由维护者手动执行。npm 版本发布后不可覆盖，必须先完成全部检查。
-
-```bash
-# 1. 检查登录、分支和工作区
-npm whoami
-git branch --show-current
-git status --short
-
-# 2. 验证测试与构建
-npm test
-npm run build:core
-npm run build:vue
-npm run build:demo
-
-# 3. 检查实际发布内容
-npm pack --dry-run --workspace @nobeta/vrind-core
-npm pack --dry-run --workspace @nobeta/vrind
-```
-
-确认检查结果后，提交并推送 v0.2.1 源码：
-
-```bash
-git add -A
-git diff --cached
-git commit -m "feat: release v0.2.1"
-git push origin main
-```
-
-创建并推送 GitHub 标签：
-
-```bash
-git tag -a v0.2.1 -m "Vrind v0.2.1"
-git push origin v0.2.1
-```
-
-标签推送后，可在 GitHub 仓库的 Releases 页面选择 `v0.2.1` 创建 Release，并以本 README 的 v0.2.1 变更列表作为发布说明。
-
-必须先发布 Core，再发布依赖 Core 的 Vue 包：
-
-```bash
-npm publish --workspace @nobeta/vrind-core --access public
-npm view @nobeta/vrind-core@0.2.1 version
-
-npm publish --workspace @nobeta/vrind --access public
-npm view @nobeta/vrind@0.2.1 version
-```
-
-如果 npm 账号启用了两步验证，发布时按照终端提示输入一次性验证码。发布完成后，建议在仓库外新建空白 Vite 项目，安装 `@nobeta/vrind@0.2.1` 并验证编辑器、样式及本地静态资源。
 
 ## License
 
