@@ -56,6 +56,7 @@ async function saveFile(saveAs = false): Promise<void> {
         v-model="content"
         asset-base-url="."
         :is-dark="isDark"
+        :toolbar-fixed="true"
         :toolbar-offset="68"
       />
     </main>

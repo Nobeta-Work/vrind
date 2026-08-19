@@ -26,8 +26,8 @@ describe('decorateMarkdownContent', () => {
     expect(root.querySelector('pre')?.dataset.mdLanguage).toBeUndefined()
   })
 
-  it('adds and later removes an image caption without duplicating wrappers', () => {
-    const root = createPreview('<p><img src="example.png" title="Caption"></p>')
+  it('renders the image alt text as caption and drops it when alt is cleared', () => {
+    const root = createPreview('<p><img src="example.png" alt="Caption"></p>')
 
     decorateMarkdownContent(root)
     decorateMarkdownContent(root)
@@ -37,10 +37,20 @@ describe('decorateMarkdownContent', () => {
     expect(host?.dataset.mdCaption).toBe('Caption')
     expect(root.querySelectorAll('[data-md-caption-host="image"]')).toHaveLength(1)
 
-    image?.removeAttribute('title')
+    image?.removeAttribute('alt')
     decorateMarkdownContent(root)
 
     expect(root.querySelector('[data-md-caption-host="image"]')).toBeNull()
     expect(root.querySelector('p > img')).toBe(image)
+  })
+
+  it('ignores the link title and empty alt when building captions', () => {
+    const root = createPreview(
+      '<p><img src="a.png" title="A Title"></p><p><img src="b.png" alt=""></p>'
+    )
+
+    decorateMarkdownContent(root)
+
+    expect(root.querySelector('[data-md-caption]')).toBeNull()
   })
 })

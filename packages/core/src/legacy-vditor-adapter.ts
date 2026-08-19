@@ -13,6 +13,7 @@ interface NativeEditor {
   getValue(): string
   setValue(markdown: string): void
   insertValue(markdown: string): void
+  deleteValue(): void
   focus(): void
   disabled(): void
   enable(): void
@@ -101,6 +102,13 @@ class LegacyVditorHandle implements VrindEditorHandle {
       this.native.insertValue(markdown)
     } else {
       this.pendingInsertions.push(markdown)
+    }
+  }
+
+  deleteValue(): void {
+    // Selection-based deletion is only meaningful once the editor is live.
+    if (this.ready) {
+      this.native.deleteValue()
     }
   }
 

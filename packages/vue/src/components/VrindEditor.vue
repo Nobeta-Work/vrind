@@ -47,6 +47,8 @@ const props = withDefaults(defineProps<{
   isDark?: boolean
   assetBaseUrl?: string
   toolbarOffset?: number
+  /** v0.2.2: scroll-fixed toolbar is opt-in; the toolbar scrolls with the page by default. */
+  toolbarFixed?: boolean
   toolbarConfig?: VrindToolbarConfig
   counter?: VrindCounterOptions
   outline?: VrindOutlineOptions
@@ -67,6 +69,7 @@ const props = withDefaults(defineProps<{
   autofocus: false,
   assetBaseUrl: '',
   toolbarOffset: 8,
+  toolbarFixed: false,
   typewriterMode: false,
   tab: '    ',
   icon: 'ant',
@@ -279,6 +282,10 @@ function bindEditorEnhancements(): void {
       editor,
       insertText: (value) => {
         vditor.value?.insertValue(value)
+        window.setTimeout(syncEditorContent, 0)
+      },
+      deleteSelection: () => {
+        vditor.value?.deleteValue()
         window.setTimeout(syncEditorContent, 0)
       },
       tab: props.tab,
@@ -524,6 +531,10 @@ function syncToolbarPosition(): void {
   const surface = surfaceRef.value
   const editor = editorRef.value
   const toolbar = editor?.querySelector<HTMLElement>('.vditor-toolbar')
+  if (!props.toolbarFixed) {
+    resetToolbarPosition()
+    return
+  }
   if (props.toolbarConfig?.pin) {
     resetToolbarPosition()
     return
@@ -598,6 +609,10 @@ watch(resolvedDark, (isDark) => {
 
 watch(() => props.disabled, (disabled) => {
   vditor.value?.setDisabled(disabled)
+})
+
+watch(() => props.toolbarFixed, () => {
+  syncToolbarPosition()
 })
 
 watch(

@@ -17,6 +17,7 @@ export interface EditorDemoSettings {
   icon: 'ant' | 'material'
   toolbarPinned: boolean
   toolbarHidden: boolean
+  toolbarFixed: boolean
   counterEnabled: boolean
   counterType: 'markdown' | 'text'
   counterMax: number
@@ -114,6 +115,7 @@ export function createDefaultEditorSettings(): EditorDemoSettings {
     icon: 'ant',
     toolbarPinned: false,
     toolbarHidden: false,
+    toolbarFixed: false,
     counterEnabled: false,
     counterType: 'markdown',
     counterMax: 10000,

@@ -71,6 +71,13 @@
     --vrind-callout-example: #7c4dff;
     --vrind-callout-quote: #607d8b;
     --vrind-task-muted: #7a7f87;
+    /*
+     * Default code typeface (v0.2.2): Latin glyphs resolve to JetBrains Mono
+     * (bundled via @fontsource), CJK glyphs fall through to 黑体 per-glyph.
+     */
+    --vrind-code-font: 'JetBrains Mono', 'JetBrains Mono NL', ui-monospace,
+      SFMono-Regular, Consolas, '黑体', SimHei, 'Heiti SC', 'PingFang SC',
+      monospace;
   }
 
   .vrind-theme.vrind-theme--dark {
@@ -94,8 +101,17 @@
     .vditor-reset,
     .vditor-preview__content,
     .vditor-wysiwyg,
-    .vditor-ir
+    .vditor-ir,
+    .vditor-sv
   ) {
+    // v0.2.2: default code typeface for inline code and code blocks.
+    // The :not() variant is required to beat Vditor's own inline-code rule.
+    code:not(.hljs):not(.highlight-chroma),
+    code,
+    pre {
+      font-family: var(--vrind-code-font);
+    }
+
     code:not(pre code) {
       padding-inline: 0.25em;
       border: 0;

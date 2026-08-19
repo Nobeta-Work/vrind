@@ -67,7 +67,8 @@ const decorateImageCaptions = (container: HTMLElement) => {
   const captionedHosts = new Set<HTMLElement>()
 
   container.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
-    const title = normalizeCaptionTitle(img.getAttribute('title'))
+    // v0.2.2: captions read the `alt` text (`![alt](url)`), not the link title.
+    const title = normalizeCaptionTitle(img.getAttribute('alt'))
     if (!title) {
       return
     }

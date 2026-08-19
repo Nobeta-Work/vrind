@@ -124,6 +124,7 @@ function toggleToolbar(key: string, checked: boolean): void {
         </div>
       </div>
       <div class="switch-list switch-list--compact">
+        <label><input type="checkbox" :checked="settings.toolbarFixed" @change="patch('toolbarFixed', checkedOf($event))" />滚动时固定工具栏</label>
         <label><input type="checkbox" :checked="settings.toolbarPinned" @change="patch('toolbarPinned', checkedOf($event))" />Vditor 固定工具栏</label>
         <label><input type="checkbox" :checked="settings.toolbarHidden" @change="patch('toolbarHidden', checkedOf($event))" />隐藏工具栏</label>
       </div>

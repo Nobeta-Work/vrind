@@ -1,5 +1,9 @@
 import type { App } from 'vue'
 
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/400-italic.css'
+import '@fontsource/jetbrains-mono/700.css'
+import '@fontsource/jetbrains-mono/700-italic.css'
 import VrindEditor from './components/VrindEditor.vue'
 import VrindPreview from './components/VrindPreview.vue'
 import './style.scss'

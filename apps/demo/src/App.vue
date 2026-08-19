@@ -80,7 +80,7 @@ function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
     <header class="app-header">
       <div class="app-header__left">
         <h1 class="app-title">Vrind</h1>
-        <span class="app-subtitle">Vrind 组件演示 v0.2.1</span>
+        <span class="app-subtitle">Vrind 组件演示 v0.2.2</span>
       </div>
       <div class="app-header__center">
         <button
@@ -117,6 +117,7 @@ function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
               :mode="editorSettings.editorMode"
               :placeholder="editorSettings.placeholder"
               :disabled="editorSettings.disabled"
+              :toolbar-fixed="editorSettings.toolbarFixed"
               :toolbar-offset="editorSettings.toolbarOffset"
               :toolbar-config="toolbarConfig"
               :counter="counter"
