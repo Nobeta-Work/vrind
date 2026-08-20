@@ -124,9 +124,51 @@ export const decorateMarkdownContent = (root?: ParentNode | null) => {
   })
 }
 
-function extractLanguage(className: string): string {
-  const match = className.match(/language-([^\s]+)/i)
-  return match?.[1] ?? ''
+const clearUnifiedCodeBlock = (
+  source: HTMLElement | null,
+  preview: HTMLElement | null,
+) => {
+  const block = source?.parentElement
+  if (block && preview?.parentElement === block) {
+    delete block.dataset.vrindCodeBlock
+  }
+  if (source) {
+    delete source.dataset.mdLanguage
+    delete source.dataset.vrindCodeEditor
+  }
+  if (preview) {
+    delete preview.dataset.mdLanguage
+    delete preview.dataset.vrindCodePreview
+  }
+}
+
+const decorateUnifiedCodeBlock = (
+  source: HTMLElement | null,
+  preview: HTMLElement | null,
+) => {
+  if (!source || !preview) return
+
+  const sourceCode = source.querySelector<HTMLElement>('code')
+  const previewCode = preview.querySelector<HTMLElement>('code')
+  const language = normalizeCodeLanguage(
+    sourceCode?.className || previewCode?.className || '',
+  )
+
+  // Diagram-like languages still need a separate rendered result. Ordinary
+  // fenced code uses its source node as the single visible editing surface.
+  if (SPECIAL_RENDER_LANGUAGES.has(language.toLowerCase())) {
+    clearUnifiedCodeBlock(source, preview)
+    return
+  }
+
+  const block = source.parentElement
+  if (block && preview.parentElement === block) {
+    block.dataset.vrindCodeBlock = 'true'
+  }
+  source.dataset.mdLanguage = language
+  source.dataset.vrindCodeEditor = 'true'
+  preview.dataset.mdLanguage = language
+  preview.dataset.vrindCodePreview = 'true'
 }
 
 export const decorateWysiwygCodeBlocks = (editorElement: HTMLElement | null) => {
@@ -135,18 +177,14 @@ export const decorateWysiwygCodeBlocks = (editorElement: HTMLElement | null) => 
   editorElement
     .querySelectorAll<HTMLElement>('.vditor-wysiwyg__block[data-type="code-block"]')
     .forEach((block) => {
-      const code = block.querySelector<HTMLElement>('pre > code')
-      const lang = extractLanguage(code?.className ?? '')
-
-      // Skip special render blocks (mermaid, math, etc.)
-      if (!lang || SPECIAL_RENDER_LANGUAGES.has(lang)) {
-        return
-      }
-
       const previewPre = block.querySelector<HTMLElement>('pre.vditor-wysiwyg__preview')
-      if (previewPre) {
-        previewPre.dataset.mdLanguage = lang || 'plain text'
-      }
+      const sourcePre = Array.from(block.children).find((child) => (
+        child instanceof HTMLElement
+        && child.tagName === 'PRE'
+        && !child.classList.contains('vditor-wysiwyg__preview')
+      )) as HTMLElement | undefined
+
+      decorateUnifiedCodeBlock(sourcePre ?? null, previewPre)
     })
 }
 
@@ -156,16 +194,13 @@ export const decorateIrCodeBlocks = (editorElement: HTMLElement | null) => {
   editorElement
     .querySelectorAll<HTMLElement>('.vditor-ir__preview')
     .forEach((preview) => {
-      // .vditor-ir__preview is a <pre> containing <code> directly
-      const code = preview.querySelector<HTMLElement>('code')
-      const lang = extractLanguage(code?.className ?? '')
+      const source = preview.previousElementSibling
+      const sourcePre = source instanceof HTMLElement
+        && source.classList.contains('vditor-ir__marker--pre')
+        ? source
+        : null
 
-      // Skip non-code blocks (math, mermaid, etc.) and blocks without language
-      if (!lang || SPECIAL_RENDER_LANGUAGES.has(lang)) {
-        return
-      }
-
-      preview.dataset.mdLanguage = lang || 'plain text'
+      decorateUnifiedCodeBlock(sourcePre, preview)
     })
 }
 

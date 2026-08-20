@@ -42,7 +42,6 @@
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "5.3.0",
     "@nobeta/vrind-core": "0.2.2"
   },
   "peerDependencies": {

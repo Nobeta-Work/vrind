@@ -246,30 +246,6 @@ function scheduleIrDecor(): void {
   }, 100)
 }
 
-function collapseWysiwygCodeBlocks(editor: HTMLElement | null): void {
-  if (!editor) return
-
-  const sel = window.getSelection()
-  if (!sel || sel.rangeCount === 0) return
-  const range = sel.getRangeAt(0)
-  if (!editor.contains(range.startContainer)) return
-
-  // If cursor is inside a code block's preview or raw code, keep expanded
-  const inCodeBlock = !!range.startContainer.parentElement?.closest?.(
-    '.vditor-wysiwyg__preview, .vditor-wysiwyg__pre'
-  )
-  if (inCodeBlock) return
-
-  // Collapse all expanded code blocks by hiding their raw code pre
-  editor.querySelectorAll<HTMLElement>(
-    '.vditor-wysiwyg__block[data-type="code-block"] pre:first-child'
-  ).forEach((rawPre) => {
-    if (rawPre.style.display !== 'none') {
-      rawPre.style.display = 'none'
-    }
-  })
-}
-
 function bindEditorEnhancements(): void {
   const editor = editorRef.value
   const surface = surfaceRef.value
@@ -337,10 +313,16 @@ function bindEditorEnhancements(): void {
       if (m.type === 'childList') {
         for (const node of m.addedNodes) {
           if (node instanceof HTMLElement) {
-            if (node.querySelector('.vditor-wysiwyg__preview')) {
+            if (
+              node.matches('.vditor-wysiwyg__preview')
+              || node.querySelector('.vditor-wysiwyg__preview')
+            ) {
               decorateWysiwygCodeBlocks(editorRef.value)
             }
-            if (node.querySelector('.vditor-ir__preview')) {
+            if (
+              node.matches('.vditor-ir__preview')
+              || node.querySelector('.vditor-ir__preview')
+            ) {
               decorateIrCodeBlocks(editorRef.value)
             }
           }
@@ -350,22 +332,10 @@ function bindEditorEnhancements(): void {
   })
   irObs.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-render'] })
 
-  // Collapse WYSIWYG code blocks when clicking or navigating outside them
-  // Vditor's own click handler calls showCode() to expand, but has no collapse logic
-  const collapseHandler = () => {
-    window.setTimeout(() => {
-      collapseWysiwygCodeBlocks(editor)
-    }, 0)
-  }
-  editor.addEventListener('mouseup', collapseHandler)
-  editor.addEventListener('keyup', collapseHandler)
-
   editorCleanup.value = () => {
     editor.removeEventListener('keydown', keydown, true)
     editor.removeEventListener('click', click)
     editor.removeEventListener('dblclick', dblclick)
-    editor.removeEventListener('mouseup', collapseHandler)
-    editor.removeEventListener('keyup', collapseHandler)
     tableController?.destroy()
     tableController = undefined
     markdownRuntime?.destroy()

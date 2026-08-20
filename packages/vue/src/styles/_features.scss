@@ -45,6 +45,7 @@
     --vrind-code-block-bg: #282c34;
     --vrind-code-block-border: rgba(0, 109, 119, 0.2);
     --vrind-code-label: #abb2bf;
+    --vrind-code-caret: #f8f8f2;
     --vrind-code-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     --vrind-inline-code-dot: rgba(0, 0, 0, 0.1);
     --vrind-caption-color: #4a4a4a;
@@ -71,13 +72,6 @@
     --vrind-callout-example: #7c4dff;
     --vrind-callout-quote: #607d8b;
     --vrind-task-muted: #7a7f87;
-    /*
-     * Default code typeface (v0.2.2): Latin glyphs resolve to JetBrains Mono
-     * (bundled via @fontsource), CJK glyphs fall through to 黑体 per-glyph.
-     */
-    --vrind-code-font: 'JetBrains Mono', 'JetBrains Mono NL', ui-monospace,
-      SFMono-Regular, Consolas, '黑体', SimHei, 'Heiti SC', 'PingFang SC',
-      monospace;
   }
 
   .vrind-theme.vrind-theme--dark {
@@ -104,14 +98,6 @@
     .vditor-ir,
     .vditor-sv
   ) {
-    // v0.2.2: default code typeface for inline code and code blocks.
-    // The :not() variant is required to beat Vditor's own inline-code rule.
-    code:not(.hljs):not(.highlight-chroma),
-    code,
-    pre {
-      font-family: var(--vrind-code-font);
-    }
-
     code:not(pre code) {
       padding-inline: 0.25em;
       border: 0;
@@ -534,6 +520,123 @@
 
     code {
       background: transparent;
+    }
+  }
+
+  // Editable source and highlighted output share one grid cell. The source
+  // remains the real selection/input surface while the preview paints syntax
+  // colours underneath it.
+  .vrind-theme .vditor-wysiwyg__block[data-vrind-code-block='true'] {
+    display: grid;
+
+    > :is(
+      .vditor-wysiwyg__pre,
+      .vditor-wysiwyg__preview
+    ) {
+      grid-area: 1 / 1;
+    }
+  }
+
+  .vrind-theme .vditor-ir__node[data-vrind-code-block='true'] {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.3rem 0;
+    margin: 0.7rem 0;
+
+    &::before,
+    &::after {
+      content: none !important;
+    }
+
+    > span[data-type='code-block-open-marker'] {
+      display: inline !important;
+      grid-area: 1 / 1;
+      color: var(--second-color);
+      line-height: 1.25;
+    }
+
+    > span[data-type='code-block-info'] {
+      display: inline !important;
+      grid-area: 1 / 2;
+      width: auto !important;
+      height: auto !important;
+      padding: 0 !important;
+      overflow: visible;
+      color: var(--ir-heading-color);
+      line-height: 1.25;
+    }
+
+    > span[data-type='code-block-close-marker'] {
+      display: inline !important;
+      grid-area: 3 / 1;
+      color: var(--second-color);
+      line-height: 1.25;
+    }
+
+    > :is(
+      .vditor-ir__marker--pre,
+      .vditor-ir__preview
+    ) {
+      grid-area: 2 / 1 / 2 / -1;
+    }
+
+    &:not(.vditor-ir__node--expand) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+
+      > span[data-type='code-block-open-marker'],
+      > span[data-type='code-block-info'],
+      > span[data-type='code-block-close-marker'] {
+        display: none !important;
+      }
+
+      > :is(
+        .vditor-ir__marker--pre,
+        .vditor-ir__preview
+      ) {
+        grid-area: 1 / 1;
+      }
+    }
+  }
+
+  .vrind-theme :is(
+    .vditor-wysiwyg__pre,
+    .vditor-ir__marker--pre
+  )[data-vrind-code-editor='true'] {
+    display: block !important;
+    z-index: 2;
+    width: auto !important;
+    height: auto !important;
+    min-height: 1.4em;
+    margin: 0 !important;
+    padding: 1.85rem 1.2rem 0.5rem !important;
+    overflow: hidden;
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: transparent;
+    caret-color: var(--vrind-code-caret);
+    transition: none;
+
+    > code {
+      min-height: 1.4em;
+      color: transparent !important;
+      caret-color: var(--vrind-code-caret);
+    }
+  }
+
+  .vrind-theme :is(
+    .vditor-wysiwyg__preview,
+    .vditor-ir__preview
+  )[data-vrind-code-preview='true'] {
+    display: block !important;
+    z-index: 1;
+    margin: 0 !important;
+    pointer-events: none;
+
+    > .vditor-copy {
+      display: none;
     }
   }
 

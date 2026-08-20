@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { decorateMarkdownContent } from './markdown'
+import {
+  decorateIrCodeBlocks,
+  decorateMarkdownContent,
+  decorateWysiwygCodeBlocks,
+} from './markdown'
 
 const createPreview = (html: string): HTMLDivElement => {
   const root = document.createElement('div')
@@ -52,5 +56,74 @@ describe('decorateMarkdownContent', () => {
     decorateMarkdownContent(root)
 
     expect(root.querySelector('[data-md-caption]')).toBeNull()
+  })
+})
+
+describe('editable code blocks', () => {
+  it('uses the WYSIWYG source as the single visible code surface', () => {
+    const editor = document.createElement('div')
+    editor.innerHTML = `
+      <div class="vditor-wysiwyg__block" data-type="code-block">
+        <pre class="vditor-wysiwyg__pre" style="display: none"><code class="language-ts">const value = 1</code></pre>
+        <pre class="vditor-wysiwyg__preview"><code class="language-ts">const value = 1</code></pre>
+      </div>`
+
+    decorateWysiwygCodeBlocks(editor)
+
+    const source = editor.querySelector<HTMLElement>('.vditor-wysiwyg__pre')
+    const preview = editor.querySelector<HTMLElement>('.vditor-wysiwyg__preview')
+    expect(source?.dataset.mdLanguage).toBe('ts')
+    expect(source?.dataset.vrindCodeEditor).toBe('true')
+    expect(preview?.dataset.vrindCodePreview).toBe('true')
+    expect(preview?.dataset.mdLanguage).toBe('ts')
+    expect(source?.parentElement?.dataset.vrindCodeBlock).toBe('true')
+  })
+
+  it('uses the IR marker source while retaining the opening fence', () => {
+    const editor = document.createElement('div')
+    editor.innerHTML = `
+      <span data-type="code-block-open-marker">\`\`\`</span><span data-type="code-block-info">py</span>
+      <pre class="vditor-ir__marker--pre"><code class="language-py">print()</code></pre>
+      <pre class="vditor-ir__preview"><code class="language-py">print()</code></pre>`
+
+    decorateIrCodeBlocks(editor)
+
+    const source = editor.querySelector<HTMLElement>('.vditor-ir__marker--pre')
+    const preview = editor.querySelector<HTMLElement>('.vditor-ir__preview')
+    expect(editor.querySelector('[data-type="code-block-open-marker"]')?.textContent).toBe('```')
+    expect(source?.dataset.mdLanguage).toBe('py')
+    expect(source?.dataset.vrindCodeEditor).toBe('true')
+    expect(preview?.dataset.vrindCodePreview).toBe('true')
+    expect(source?.parentElement?.dataset.vrindCodeBlock).toBe('true')
+  })
+
+  it('keeps special renderer previews separate and clears stale decoration', () => {
+    const editor = document.createElement('div')
+    editor.innerHTML = `
+      <div class="vditor-wysiwyg__block" data-type="code-block" data-vrind-code-block="true">
+        <pre class="vditor-wysiwyg__pre" data-md-language="js" data-vrind-code-editor="true"><code class="language-mermaid">graph TD</code></pre>
+        <pre class="vditor-wysiwyg__preview" data-vrind-code-preview="true"><code class="language-mermaid">graph TD</code></pre>
+      </div>`
+
+    decorateWysiwygCodeBlocks(editor)
+
+    const source = editor.querySelector<HTMLElement>('.vditor-wysiwyg__pre')
+    const preview = editor.querySelector<HTMLElement>('.vditor-wysiwyg__preview')
+    expect(source?.dataset.vrindCodeEditor).toBeUndefined()
+    expect(source?.dataset.mdLanguage).toBeUndefined()
+    expect(preview?.dataset.vrindCodePreview).toBeUndefined()
+    expect(source?.parentElement?.dataset.vrindCodeBlock).toBeUndefined()
+  })
+
+  it('labels language-less code as plain text', () => {
+    const editor = document.createElement('div')
+    editor.innerHTML = `
+      <pre class="vditor-ir__marker--pre"><code>value</code></pre>
+      <pre class="vditor-ir__preview"><code>value</code></pre>`
+
+    decorateIrCodeBlocks(editor)
+
+    expect(editor.querySelector<HTMLElement>('.vditor-ir__marker--pre')?.dataset.mdLanguage)
+      .toBe('plain text')
   })
 })

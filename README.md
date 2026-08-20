@@ -1,8 +1,8 @@
-# Vrind
+<div align="center">
 
-<p align="center">
-    <img src="public/logo.png" width="30%"/>
-</p>
+<img src="public/logo.png" width="30%"/>
+
+# Vrind
 
 <p align="center">
     <a href="https://www.npmjs.com/package/@nobeta/vrind">
@@ -13,18 +13,18 @@
     </a>
 </p>
 
-Vrind 是面向浏览器的代码特化、富文本与 Markdown 格式增强编辑器。它提供 Vue 3 组件、框架无关的 Core API，以及所见即所得、即时渲染和分屏预览等编辑模式。
+[**简体中文**](./README.md) · [**English**](docs/README_EN.md)
+
+</div>
+
+Vrind 是面向 **代码场景** 的 markdown **格式特化、增强、丰富** 编辑器。它提供 Vue 3 组件、框架无关的 Core API，以及所见即所得、即时渲染和分屏预览等编辑模式。
+
+| 特化 | 代码块实时渲染 |
+| ------- | -------------------- |
+| 增强 | 括号类智能补全与跳出、Tab 缩进 |
+| 丰富 | Callout 渲染 |
 
 > 该项目基于 [Vditor](https://github.com/Vanessa219/vditor) 开发，可见参数暂且参考 Vditor 配置。
-
-## v0.2.1
-
-- 支持多样选择列表及一致的编辑、预览样式。
-- 支持 Callout、自定义标题、折叠和嵌套。
-- 支持表格选择、复制、粘贴及行列增删。
-- 支持 `==高亮文本==`、Mermaid、Markmap、KaTeX 和 PlantUML。
-- 提供本地运行时资源与 Vite 资源插件，不依赖 CDN。
-- 精简 Vditor 静态资源，仅分发当前功能所需文件。
 
 ## 安装
 
