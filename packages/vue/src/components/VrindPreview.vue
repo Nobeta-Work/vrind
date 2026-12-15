@@ -21,17 +21,20 @@ const resolvedDark = computed(() => props.isDark ?? themeDark.value)
 
 const previewRef = ref<HTMLDivElement | null>(null)
 
+let renderId = 0
 async function renderPreview(): Promise<void> {
   if (!previewRef.value) return
 
-  previewRef.value.innerHTML = ''
-  await renderVrindPreview(previewRef.value, props.content, {
+  const target = document.createElement('div')
+  const revision = ++renderId
+  previewRef.value.replaceChildren(target)
+  await renderVrindPreview(target, props.content, {
     assetBaseUrl: props.assetBaseUrl,
     theme: resolvedDark.value ? 'dark' : 'light',
     onRendered: () => {
       nextTick(() => {
-        if (!previewRef.value) return
-        decorateMarkdownContent(previewRef.value)
+        if (!previewRef.value || revision !== renderId) return
+        decorateMarkdownContent(target)
         emit('ready')
       })
     },

@@ -54,6 +54,7 @@ async function saveFile(saveAs = false): Promise<void> {
     <main class="editor-area">
       <VrindEditor
         v-model="content"
+        navigation
         asset-base-url="."
         :is-dark="isDark"
         :toolbar-fixed="true"

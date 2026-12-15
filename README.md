@@ -24,7 +24,17 @@ Vrind 是面向 **代码场景** 的 markdown **格式特化、增强、丰富**
 | 增强 | 括号类智能补全与跳出、Tab 缩进 |
 | 丰富 | Callout 渲染 |
 
+### 0.3.0 写作与技术文档
+
+在 `<VrindEditor>` 上启用 `navigation`，即可跟随当前标题浏览大纲。含代码的文档可以切换到「代码」查看本节示例、定位原文或复制代码。窄屏下自动收起侧栏。
+
+使用工具栏的内容块按钮或按 Ctrl + /，按名称、语言和用途查找接口说明、参数表、图表、公式和静态 HTML。方向键选择，回车插入，Esc 关闭。自定义工具栏可加入 `vrind-blocks`、`vrind-table-grid`。传入 Markdown 字符串时可调用编辑器实例的 `insertMarkdown`。
+
 > 该项目基于 [Vditor](https://github.com/Vanessa219/vditor) 开发，可见参数暂且参考 Vditor 配置。
+
+## 0.3.0
+
+开启 navigation 可以跟随文档标题定位章节。Ctrl + / 或工具栏中的内容块按钮打开模板面板，支持键盘检索和插入 API、Mermaid、数学公式、静态 HTML 和提示块。自定义 toolbar 时使用 vrind-blocks。可通过编辑器组件实例的 insertMarkdown(markdown) 在选区插入 Markdown。运行时使用 Vditor 4.0.0。
 
 ## 安装
 
@@ -46,6 +56,7 @@ const assetBaseUrl = import.meta.env.BASE_URL.replace(/\/+$/, '')
 
 <template>
   <VrindEditor
+    navigation
     v-model="markdown"
     :asset-base-url="assetBaseUrl"
   />

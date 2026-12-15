@@ -1,7 +1,7 @@
 {
   "name": "vrind-app",
   "productName": "Vrind",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A desktop Markdown editor powered by Vrind Core",
   "author": "Vrind contributors",
   "private": true,
@@ -18,7 +18,7 @@
     "package:win": "electron-forge make --platform win32 --arch x64"
   },
   "dependencies": {
-    "@nobeta/vrind": "0.2.2",
+    "@nobeta/vrind": "0.3.0",
     "vue": "^3.5.22"
   },
   "devDependencies": {

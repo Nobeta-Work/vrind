@@ -1,4 +1,4 @@
-import { decorateCallouts, decorateTaskLists } from './markdown-features'
+import { decorateCallouts, decorateTaskLists } from './markdown-features.js'
 
 const PREVIEW_ROOT_SELECTOR = '.vditor-reset, .vditor-preview .vditor-reset, .vditor-preview__content, .vditor-ir__preview, .vditor-wysiwyg__preview'
 

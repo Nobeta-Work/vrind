@@ -30,10 +30,12 @@ import {
   type VrindToolbarConfig,
   type VrindToolbarItem,
 } from '@nobeta/vrind-core'
+import DocumentTools from './DocumentTools.vue'
 import { usePreferredDark } from '../composables/usePreferredDark'
 
 const props = withDefaults(defineProps<{
   modelValue: string
+  navigation?: boolean
   toolbar?: VrindToolbarItem[]
   uploadImage?: (file: File) => Promise<string | { data: string }>
   onUploadError?: (error: unknown) => void
@@ -91,6 +93,7 @@ const emit = defineEmits<{
 const themeDark = usePreferredDark()
 const resolvedDark = computed(() => props.isDark ?? themeDark.value)
 
+const toolsRef = ref<InstanceType<typeof DocumentTools>>()
 const editorRef: Ref<HTMLElement | null> = ref(null)
 const surfaceRef: Ref<HTMLDivElement | null> = ref(null)
 const vditor: Ref<VrindEditorHandle | null> = ref(null)
@@ -109,11 +112,11 @@ let markdownRuntime: VrindMarkdownRuntimeController | undefined
 let isInternalUpdate = false
 
 const editorMinHeight = computed(() =>
-  props.height !== 'auto' ? 'unset' : '720px'
+  props.height !== 'auto' ? 'unset' : (props.minHeight ?? 720) + 'px'
 )
 
 const wordCount = computed(() => {
-  const raw = vditor.value?.getValue() ?? props.modelValue
+  const raw = props.modelValue
   return raw.replace(/\s+/g, '').length
 })
 
@@ -141,18 +144,23 @@ function initEditor(markdown: string): void {
 
   const tableGridToolbar: VrindToolbarItem = {
     name: 'table-grid',
-    tip: 'Insert Table',
+    tip: '插入表格',
     icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3Zm2 2v4h4V5H5Zm6 0v4h8V5h-8ZM5 11v8h4v-8H5Zm6 0v8h8v-8h-8Z"/></svg>',
     click: () => { showTableGrid.value = true },
   }
+  const blocks: VrindToolbarItem = {
+    name: 'vrind-blocks', tip: '插入内容块 (Ctrl + /)',
+    icon: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm13 0h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>',
+    click: () => toolsRef.value?.open(),
+  }
   const defaultToolbar: VrindToolbarItem[] = [
-    'headings', 'bold', 'italic', 'strike', 'link', '|',
-    'list', 'ordered-list', 'check', 'quote', 'line', 'code', 'inline-code', '|',
-    'upload', tableGridToolbar,
+    'vrind-blocks', 'headings', 'bold', 'italic', 'strike', 'link', '|',
+    'list', 'ordered-list', 'check', 'outdent', 'indent', 'quote', 'line', 'code', 'inline-code', '|',
+    ...(props.uploadImage ? ['upload'] : []), tableGridToolbar, 'insert-before', 'insert-after',
     '|', 'undo', 'redo', '|', 'edit-mode', 'both','fullscreen',
   ]
   const toolbar = (props.toolbar ?? defaultToolbar).map((item) =>
-    item === 'vrind-table-grid' ? tableGridToolbar : item
+    item === 'vrind-table-grid' ? tableGridToolbar : item === 'vrind-blocks' ? blocks : item
   )
 
   vditor.value = createVrindEditor(editorRef.value, {
@@ -254,6 +262,11 @@ function bindEditorEnhancements(): void {
   editorCleanup.value?.()
 
   const keydown = (event: KeyboardEvent) => {
+    if (!props.disabled && !event.isComposing && (event.ctrlKey || event.metaKey) && event.key === '/') {
+      event.preventDefault()
+      toolsRef.value?.open()
+      return
+    }
     if (handleVrindEditorKeydown(event, {
       editor,
       insertText: (value) => {
@@ -569,7 +582,14 @@ function focus(): void {
   vditor.value?.focus()
 }
 
-defineExpose({ getEditorElement, getValue, insertValue, focus })
+function insertMarkdown(text: string) {
+  if (props.disabled) return
+  vditor.value?.focus()
+  vditor.value?.insertMarkdown(text)
+  nextTick(syncEditorContent)
+}
+function openBlocks() { if (!props.disabled) toolsRef.value?.open() }
+defineExpose({ getEditorElement, getValue, insertValue, insertMarkdown, focus, openBlocks })
 
 watch(resolvedDark, (isDark) => {
   const editor = vditor.value
@@ -659,6 +679,7 @@ onUnmounted(() => {
     class="md-editor vrind-theme"
     :class="{
       'md-editor--toolbar-fixed': toolbarFixed,
+      'vrind-document': navigation,
       'md-editor--disabled': disabled,
       'vrind-theme--dark': resolvedDark,
     }"
@@ -672,14 +693,15 @@ onUnmounted(() => {
       }"
     ></div>
 
+    <DocumentTools ref="toolsRef" :root="editorRef" :navigation="!!navigation" @insert="insertMarkdown" />
     <div class="md-editor__footer">
-      <div class="md-editor__word-count">{{ wordCount }} chars</div>
+      <div class="md-editor__word-count">{{ wordCount }} 字</div>
     </div>
 
     <!-- 表格插入弹窗 -->
     <div v-if="showTableGrid" class="md-editor__table-grid-overlay" @click.self="showTableGrid = false">
       <div class="md-editor__table-grid-card">
-        <h3 class="table-grid-title">Insert Table</h3>
+        <h3 class="table-grid-title">插入表格</h3>
         <div class="table-grid-info">
           {{ hoverRows > 0 ? `${hoverRows} x ${hoverCols}` : 'Select size' }}
         </div>

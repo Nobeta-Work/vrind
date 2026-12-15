@@ -80,7 +80,7 @@ function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
     <header class="app-header">
       <div class="app-header__left">
         <h1 class="app-title">Vrind</h1>
-        <span class="app-subtitle">Vrind 组件演示 v0.2.2</span>
+        <span class="app-subtitle">Vrind 组件演示 v0.3.0</span>
       </div>
       <div class="app-header__center">
         <button
@@ -108,11 +108,11 @@ function updateEditorSettings(patch: Partial<EditorDemoSettings>): void {
       <div v-if="currentMode === 'edit'" class="demo-panel demo-panel--edit">
         <div class="editor-workbench">
           <section class="editor-workbench__surface" aria-label="编辑器演示">
-            <VrindEditor
+            <VrindEditor navigation
               v-model="editorContent"
               :is-dark="isDark"
               :asset-base-url="assetBaseUrl"
-              :toolbar="toolbar"
+              :toolbar="[...toolbar, 'vrind-blocks']"
               :height="editorHeight"
               :mode="editorSettings.editorMode"
               :placeholder="editorSettings.placeholder"

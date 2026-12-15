@@ -29,3 +29,6 @@ export default {
     app.component('VrindPreview', VrindPreview)
   },
 }
+
+export { writingBlocks, findBlocks, documentHeadings, codeSamples } from '@nobeta/vrind-core'
+export type { VrindBlock } from '@nobeta/vrind-core'

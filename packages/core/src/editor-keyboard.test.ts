@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { handleVrindEditorKeydown } from './editor-keyboard'
 
@@ -28,8 +28,9 @@ const keydown = (key: string, shiftKey = false) => new KeyboardEvent('keydown', 
 })
 
 describe('handleVrindEditorKeydown', () => {
+  afterEach(() => document.body.replaceChildren())
   it('inserts the configured Tab only inside code', () => {
-    const editor = document.createElement('div')
+    const editor = document.body.appendChild(document.createElement('div'))
     editor.innerHTML = '<pre class="vditor-wysiwyg__pre"><code>  value</code></pre><p>body</p>'
     const insertText = vi.fn()
     setCaret(editor.querySelector('code')!.firstChild as Text)
@@ -44,7 +45,7 @@ describe('handleVrindEditorKeydown', () => {
   })
 
   it('inherits leading whitespace when Enter starts a new code line', () => {
-    const editor = document.createElement('div')
+    const editor = document.body.appendChild(document.createElement('div'))
     editor.innerHTML = '<pre class="vditor-ir__marker--pre"><code>first\n    nested</code></pre>'
     const insertText = vi.fn()
     setCaret(editor.querySelector('code')!.firstChild as Text)
@@ -54,7 +55,7 @@ describe('handleVrindEditorKeydown', () => {
   })
 
   it('detects fenced code in source mode and leaves plain Markdown to Vditor', () => {
-    const editor = document.createElement('div')
+    const editor = document.body.appendChild(document.createElement('div'))
     editor.innerHTML = '<div class="vditor-sv">```ts\n  value</div>'
     const insertText = vi.fn()
     const text = editor.querySelector('.vditor-sv')!.firstChild as Text
@@ -65,7 +66,7 @@ describe('handleVrindEditorKeydown', () => {
   })
 
   it('dedents one unit with shift + tab inside code', () => {
-    const editor = document.createElement('div')
+    const editor = document.body.appendChild(document.createElement('div'))
     editor.innerHTML = '<pre class="vditor-wysiwyg__pre"><code>    value</code></pre>'
     const insertText = vi.fn()
     const deleteSelection = vi.fn(() => {
@@ -94,7 +95,7 @@ describe('handleVrindEditorKeydown', () => {
   })
 
   it('dedents with a tab character and keeps multi-character selections', () => {
-    const editor = document.createElement('div')
+    const editor = document.body.appendChild(document.createElement('div'))
     editor.innerHTML = '<pre class="vditor-ir__marker--pre"><code>\tvalue</code></pre>'
     const deleteSelection = vi.fn(() => {
       window.getSelection()!.getRangeAt(0).deleteContents()
@@ -118,7 +119,7 @@ describe('handleVrindEditorKeydown', () => {
   })
 
   it('leaves shift + tab alone when the code line has no indentation', () => {
-    const editor = document.createElement('div')
+    const editor = document.body.appendChild(document.createElement('div'))
     editor.innerHTML = '<pre class="vditor-wysiwyg__pre"><code>value</code></pre>'
     const text = editor.querySelector('code')!.firstChild as Text
     setCaret(text)
@@ -134,7 +135,7 @@ describe('handleVrindEditorKeydown', () => {
   })
 
   it('clamps dedent to the whitespace available before the caret', () => {
-    const editor = document.createElement('div')
+    const editor = document.body.appendChild(document.createElement('div'))
     editor.innerHTML = '<pre class="vditor-wysiwyg__pre"><code>    value</code></pre>'
     const deleteSelection = vi.fn(() => {
       window.getSelection()!.getRangeAt(0).deleteContents()

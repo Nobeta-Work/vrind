@@ -49,7 +49,7 @@ describe('legacy Vditor adapter', () => {
       mode: 'both',
       delay: 1000,
       maxWidth: 800,
-      markdown: { mark: true },
+      markdown: { mark: true, sanitize: true },
     })
   })
 
@@ -61,7 +61,7 @@ describe('legacy Vditor adapter', () => {
     expect(Vditor.preview).toHaveBeenCalledWith(
       element,
       '==highlighted==',
-      expect.objectContaining({ markdown: { mark: true } }),
+      expect.objectContaining({ markdown: { mark: true, sanitize: true } }),
     )
   })
 

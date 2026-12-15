@@ -1,7 +1,7 @@
 export {
   createVrindEditor,
   renderVrindPreview,
-} from './legacy-vditor-adapter'
+} from './legacy-vditor-adapter.js'
 
 export {
   decorateIrCaptions,
@@ -9,19 +9,19 @@ export {
   decorateMarkdownContent,
   decorateWysiwygCaptions,
   decorateWysiwygCodeBlocks,
-} from './markdown'
+} from './markdown.js'
 
-export { createVrindTableController } from './table-controller'
+export { createVrindTableController } from './table-controller.js'
 
 export {
   createVrindMarkdownRuntime,
   decorateCallouts,
   decorateRuntimeMarkdownFeatures,
   decorateTaskLists,
-} from './markdown-features'
-export type { VrindMarkdownRuntimeController } from './markdown-features'
-export { handleVrindEditorKeydown } from './editor-keyboard'
-export type { VrindEditorKeyboardOptions } from './editor-keyboard'
+} from './markdown-features.js'
+export type { VrindMarkdownRuntimeController } from './markdown-features.js'
+export { handleVrindEditorKeydown } from './editor-keyboard.js'
+export type { VrindEditorKeyboardOptions } from './editor-keyboard.js'
 
 export type {
   VrindEditorHandle,
@@ -39,9 +39,12 @@ export type {
   VrindToolbarItem,
   VrindToolbarItemConfig,
   VrindUploadAdapter,
-} from './types'
+} from './types.js'
 
 export type {
   VrindTableController,
   VrindTableControllerOptions,
-} from './table-controller'
+} from './table-controller.js'
+
+export { writingBlocks, findBlocks, documentHeadings, codeSamples } from './blocks.js'
+export type { VrindBlock } from './blocks.js'

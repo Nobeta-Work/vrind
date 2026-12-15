@@ -1,17 +1,18 @@
 import Vditor from 'vditor'
 
-import zhCN from './i18n-zh_CN'
+import zhCN from './i18n-zh_CN.js'
 import type {
   VrindEditorHandle,
   VrindEditorOptions,
   VrindPreviewOptions,
   VrindTheme,
-} from './types'
+} from './types.js'
 
 interface NativeEditor {
   destroy(): void
   getValue(): string
   setValue(markdown: string): void
+  insertMD(markdown: string): void
   insertValue(markdown: string): void
   deleteValue(): void
   focus(): void
@@ -36,7 +37,7 @@ class LegacyVditorHandle implements VrindEditorHandle {
   private ready = false
   private cachedValue: string
   private pendingValue: string | undefined
-  private readonly pendingInsertions: string[] = []
+  private readonly pendingInsertions: Array<() => void> = []
   private pendingFocus = false
   private pendingTheme: VrindTheme | undefined
   private pendingDisabled: boolean | undefined
@@ -57,9 +58,7 @@ class LegacyVditorHandle implements VrindEditorHandle {
       this.native.setValue(this.pendingValue)
       this.pendingValue = undefined
     }
-    this.pendingInsertions.splice(0).forEach((markdown) => {
-      this.native.insertValue(markdown)
-    })
+    this.pendingInsertions.splice(0).forEach(insert => insert())
     if (this.pendingTheme) {
       this.applyTheme(this.pendingTheme)
       this.pendingTheme = undefined
@@ -101,8 +100,13 @@ class LegacyVditorHandle implements VrindEditorHandle {
     if (this.ready) {
       this.native.insertValue(markdown)
     } else {
-      this.pendingInsertions.push(markdown)
+      this.pendingInsertions.push(() => this.native.insertValue(markdown))
     }
+  }
+
+  insertMarkdown(markdown: string): void {
+    if (this.ready) this.native.insertMD(markdown)
+    else this.pendingInsertions.push(() => this.native.insertMD(markdown))
   }
 
   deleteValue(): void {
@@ -145,14 +149,14 @@ class LegacyVditorHandle implements VrindEditorHandle {
     this.native.setTheme(
       theme === 'dark' ? 'dark' : 'classic',
       theme,
-      'night-owl',
+      theme === 'dark' ? 'github-dark' : 'github',
       contentThemePath(this.assetBaseUrl),
     )
   }
 }
 
 /**
- * Transitional bridge while the Vditor 3.11.2 fork is moved into Vrind Core.
+ * Transitional bridge while the Vditor 4 bridge is moved into Vrind Core.
  * No Vditor implementation type crosses this module's public boundary.
  */
 export function createVrindEditor(
@@ -192,12 +196,12 @@ export function createVrindEditor(
       mode: options.preview?.mode ?? 'both',
       delay: options.preview?.delay ?? 1000,
       maxWidth: options.preview?.maxWidth ?? 800,
-      markdown: { mark: true },
+      markdown: { mark: true, sanitize: true },
       theme: {
         current: theme,
         path: contentThemePath(assetBaseUrl),
       },
-      hljs: { style: 'night-owl' },
+      hljs: { style: theme === 'dark' ? 'github-dark' : 'github', lineNumber: true },
       parse: options.onPreviewParsed,
     },
     upload: options.upload
@@ -209,7 +213,7 @@ export function createVrindEditor(
             if (!file) return 'No file selected'
             try {
               const url = await options.upload!.upload(file)
-              publicHandle?.insertValue(`![${file.name}](${url})`)
+              publicHandle?.insertMarkdown(`![${file.name}](${url})`)
               return ''
             } catch (error) {
               options.upload!.onError?.(error)
@@ -261,8 +265,8 @@ export async function renderVrindPreview(
       current: theme,
       path: contentThemePath(assetBaseUrl),
     },
-    hljs: { style: 'night-owl' },
-    markdown: { mark: true },
+    hljs: { style: theme === 'dark' ? 'github-dark' : 'github', lineNumber: true },
+    markdown: { mark: true, sanitize: true },
     anchor: 0,
     after: () => options.onRendered?.(element),
   }

@@ -1,6 +1,6 @@
 {
   "name": "@nobeta/vrind-core",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Framework-independent editor core for Vrind",
   "license": "MIT",
   "type": "module",
@@ -29,7 +29,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "vditor": "3.11.2"
+    "vditor": "4.0.0"
   },
   "devDependencies": {
     "happy-dom": "^20.11.1",

@@ -1,6 +1,6 @@
 {
   "name": "@nobeta/vrind",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Vue 3 components for Vrind",
   "license": "MIT",
   "type": "module",
@@ -42,7 +42,7 @@
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@nobeta/vrind-core": "0.2.2"
+    "@nobeta/vrind-core": "0.3.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
@@ -51,7 +51,7 @@
     "@vitejs/plugin-vue": "^6.0.1",
     "sass": "^1.97.3",
     "typescript": "~5.9.3",
-    "vditor": "3.11.2",
+    "vditor": "4.0.0",
     "vite": "^7.1.7",
     "vue": "^3.5.22",
     "vue-tsc": "^3.1.0"

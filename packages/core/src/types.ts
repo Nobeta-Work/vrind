@@ -87,6 +87,7 @@ export interface VrindEditorHandle {
   getValue(): string
   setValue(markdown: string): void
   insertValue(markdown: string): void
+  insertMarkdown(markdown: string): void
   /** Deletes the current selection through the native editor (undoable). */
   deleteValue(): void
   focus(): void

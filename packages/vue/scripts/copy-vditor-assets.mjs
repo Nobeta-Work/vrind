@@ -13,7 +13,8 @@ const files = [
   'css/content-theme/dark.css',
   'css/content-theme/light.css',
   'js/highlight.js/highlight.min.js',
-  'js/highlight.js/styles/night-owl.min.css',
+  'js/highlight.js/styles/github.min.css',
+  'js/highlight.js/styles/github-dark.min.css',
   'js/highlight.js/third-languages.js',
   'js/icons/ant.js',
   'js/icons/material.js',
@@ -42,6 +43,10 @@ for (const relativePath of files) {
   const target = join(targetRoot, relativePath)
   mkdirSync(dirname(target), { recursive: true })
   cpSync(source, target)
+}
+
+for (const name of ['echarts', 'graphviz', 'flowchart.js', 'wavedrom', 'abcjs', 'smiles-drawer', 'i18n']) {
+  cpSync(join(sourceRoot, 'js', name), join(targetRoot, 'js', name), {recursive:true})
 }
 
 const bytes = files.reduce((total, relativePath) => (
