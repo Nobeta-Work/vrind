@@ -21,8 +21,37 @@ const normalizeCodeLanguage = (className: string) => {
   return language
 }
 
+const awaitingGutter = new WeakSet<HTMLElement>()
+
+// Vditor 4 drops the last split item as a trailing newline. YAML front matter
+// and some raw code blocks have a real final line instead. Leave the text intact.
+function completeLineNumbers(code: HTMLElement) {
+  const text = code.textContent
+  if (!text || /[\r\n]$/.test(text) || awaitingGutter.has(code)) return
+
+  const sync = () => {
+    const rows = code.querySelector(':scope > .vditor-linenumber__rows')
+    if (!rows) return false
+    const lines = text.split(/\r\n|\r|\n/).length
+    if (rows.childElementCount === lines - 1) {
+      rows.appendChild(code.ownerDocument.createElement('span'))
+    }
+    return true
+  }
+  if (sync()) return
+
+  // Highlight.js may finish after the preview's ready callback.
+  awaitingGutter.add(code)
+  const observer = new MutationObserver(() => {
+    if (!sync()) return
+    observer.disconnect()
+    awaitingGutter.delete(code)
+  })
+  observer.observe(code, { childList: true })
+}
+
 const decorateCodeBlocks = (container: HTMLElement) => {
-  container.querySelectorAll<HTMLPreElement>('pre > code').forEach((code) => {
+  container.querySelectorAll<HTMLElement>('pre > code').forEach((code) => {
     const pre = code.parentElement as HTMLPreElement | null
     if (!pre) {
       return
@@ -40,6 +69,7 @@ const decorateCodeBlocks = (container: HTMLElement) => {
     }
 
     pre.dataset.mdLanguage = lang
+    completeLineNumbers(code)
   })
 }
 

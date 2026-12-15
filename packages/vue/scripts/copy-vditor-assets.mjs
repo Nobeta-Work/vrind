@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,6 +54,11 @@ for (const [relativePath, source] of sources) {
   mkdirSync(dirname(target), { recursive: true })
   cpSync(source, target)
 }
+
+// Opt this script into Prism's manual mode before its embedded Prism starts.
+// A document-wide highlightAll() would replace Vditor’s numbered code nodes.
+const markmap = join(targetRoot, 'js/markmap/markmap.min.js')
+writeFileSync(markmap, `document.currentScript?.setAttribute('data-manual', '');\n${readFileSync(markmap, 'utf8')}`)
 
 // Markmap fences contain Markdown. Either grammar may finish loading first.
 writeFileSync(

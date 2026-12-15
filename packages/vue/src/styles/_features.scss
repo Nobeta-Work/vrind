@@ -5,11 +5,13 @@
 @mixin code-block-shell {
   position: relative;
   margin: 1rem 0;
-  padding: 1.85rem 1.2rem 0.5rem;
+  padding: var(--vrind-code-padding);
   overflow: hidden;
   border: 1px solid var(--vrind-code-block-border);
   border-radius: 8px;
   background: var(--vrind-code-block-bg);
+  color: var(--text-primary);
+  text-shadow: none;
   box-shadow: var(--vrind-code-shadow);
 }
 
@@ -42,20 +44,15 @@
 
 @mixin functional-styles {
   .vrind-theme {
-    --vrind-code-block-bg: #282c34;
+    --vrind-code-block-bg: #fff;
+    --vrind-code-padding: 1.85rem 1.2rem 0.5rem;
+    --vrind-code-font: var(--font-mono, 'Cascadia Code', SFMono-Regular, Consolas, monospace);
     --vrind-code-block-border: rgba(0, 109, 119, 0.2);
-    --vrind-code-label: #abb2bf;
-    --vrind-code-caret: #f8f8f2;
+    --vrind-code-label: var(--text-secondary);
     --vrind-code-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    --vrind-inline-code-dot: rgba(0, 0, 0, 0.1);
     --vrind-caption-color: #4a4a4a;
-    --vrind-table-border: rgba(0, 0, 0, 0.08);
-    --vrind-table-bg: #fff;
-    --vrind-table-head-bg: rgba(0, 109, 119, 0.08);
-    --vrind-table-dot: rgba(0, 0, 0, 0.1);
     --vrind-table-even: rgba(0, 0, 0, 0.015);
     --vrind-table-hover: rgba(0, 109, 119, 0.04);
-    --vrind-table-shadow: 0 16px 36px rgba(0, 0, 0, 0.05);
     --vrind-highlight-bg: rgba(255, 214, 10, 0.42);
     --vrind-callout-surface: #fff;
     --vrind-callout-note: #448aff;
@@ -75,16 +72,11 @@
   }
 
   .vrind-theme.vrind-theme--dark {
+    --vrind-code-block-bg: #282c34;
     --vrind-code-block-border: rgba(131, 197, 190, 0.25);
-    --vrind-inline-code-dot: rgba(255, 255, 255, 0.15);
     --vrind-caption-color: #b0b0b0;
-    --vrind-table-border: rgba(255, 255, 255, 0.08);
-    --vrind-table-bg: #0f1115;
-    --vrind-table-head-bg: rgba(131, 197, 190, 0.08);
-    --vrind-table-dot: rgba(255, 255, 255, 0.15);
     --vrind-table-even: rgba(255, 255, 255, 0.02);
     --vrind-table-hover: rgba(131, 197, 190, 0.06);
-    --vrind-table-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
     --vrind-highlight-bg: rgba(255, 214, 10, 0.3);
     --vrind-callout-surface: #11151b;
     --vrind-task-muted: #9aa3ad;
@@ -98,16 +90,14 @@
     .vditor-ir,
     .vditor-sv
   ) {
-    code:not(pre code) {
-      padding-inline: 0.25em;
-      border: 0;
-      border-radius: 0;
-      background-color: transparent;
-      background-image: radial-gradient(
-        var(--vrind-inline-code-dot) 1px,
-        transparent 1px
-      );
-      background-size: 3px 3px;
+    // The WYSIWYG and IR editing roots are themselves pre elements.
+    code:not(pre > code):not(.hljs) {
+      padding: 0.1em 0.35em;
+      border: 1px solid var(--line-color);
+      border-radius: 4px;
+      background: var(--vrind-code-block-bg);
+      color: var(--text-primary);
+      font-family: var(--vrind-code-font);
     }
 
     pre[data-md-language] {
@@ -123,6 +113,9 @@
     }
 
     pre[data-md-language] > code {
+      font: 14px/1.75 var(--vrind-code-font);
+      color: var(--text-primary);
+      text-shadow: none;
       position: relative;
       z-index: 1;
       display: block;
@@ -130,6 +123,26 @@
       padding: 0;
       border: 0;
       background: transparent;
+    }
+
+    // Vditor offsets its gutter for a padded code element. Our padding lives
+    // on the outer pre, so the first number and the first line start at zero.
+    pre[data-md-language] > code.vditor-linenumber {
+      white-space: pre;
+      overflow: auto;
+
+      > .vditor-linenumber__rows {
+        top: 0;
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        border-right: 1px solid var(--line-color);
+
+        > span::before {
+          color: var(--text-secondary);
+          opacity: 0.85;
+          padding-right: 0.75em;
+        }
+      }
     }
 
     pre[data-md-language] > .vditor-copy {
@@ -160,58 +173,39 @@
       text-align: center;
     }
 
+    // Limit the scroll container to the table. Paint only the rows and cells.
     table {
-      display: table;
-      width: 100%;
+      display: block;
+      width: fit-content;
       max-width: 100%;
       margin: 1.6rem 0;
-      overflow: hidden;
-      border: 1px solid var(--vrind-table-border);
-      border-collapse: separate;
-      border-radius: 0;
-      border-spacing: 0;
-      table-layout: fixed;
-      background-color: var(--vrind-table-bg);
-      box-shadow: var(--vrind-table-shadow);
+      overflow-x: auto;
+      border-collapse: collapse;
+      background: transparent;
     }
 
-    th,
-    td {
-      padding: 0.85rem 1rem;
-      border-right: 1px solid var(--vrind-table-border);
-      border-bottom: 1px solid var(--vrind-table-border);
-      background-color: transparent;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      white-space: normal;
-      text-align: left;
+    table tr {
+      background: var(--bg-primary);
+      border-color: var(--line-color);
+    }
+
+    table :is(th, td) {
+      padding: 10px 16px;
+      border: 1px solid var(--line-color);
       vertical-align: top;
     }
 
-    tr > :last-child {
-      border-right: 0;
-    }
-
-    tbody tr:last-child td {
-      border-bottom: 0;
-    }
-
-    thead th {
-      background-color: var(--vrind-table-head-bg);
-      background-image: radial-gradient(
-        var(--vrind-table-dot) 1px,
-        transparent 1px
-      );
-      background-size: 3px 3px;
+    table th {
+      background: var(--vr-wash);
       font-weight: 700;
     }
 
-    tbody tr:nth-child(even) {
-      background-color: var(--vrind-table-even);
+    table tbody tr:nth-child(even) {
+      background: var(--vrind-table-even);
     }
 
-    tbody tr:hover {
-      background-color: var(--vrind-table-hover);
+    table tbody tr:hover {
+      background: var(--vrind-table-hover);
     }
 
     mark {
@@ -499,145 +493,24 @@
     .vrind-runtime-callout--collapsed:not(.vrind-runtime--editing) > :first-child::after { display: none; }
   }
 
-  .vrind-theme :is(
-    .vditor-wysiwyg__preview,
-    .vditor-ir__preview
-  )[data-md-language] {
-    @include code-block-shell;
-
-    &::before {
-      @include code-block-label;
-    }
-
-    &::after {
-      @include code-block-dots;
-    }
-
-    > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    code {
-      background: transparent;
-    }
-  }
-
-  // Editable source and highlighted output share one grid cell. The source
-  // remains the real selection/input surface while the preview paints syntax
-  // colours underneath it.
-  .vrind-theme .vditor-wysiwyg__block[data-vrind-code-block='true'] {
-    display: grid;
-
-    > :is(
-      .vditor-wysiwyg__pre,
-      .vditor-wysiwyg__preview
-    ) {
-      grid-area: 1 / 1;
-    }
-  }
-
-  .vrind-theme .vditor-ir__node[data-vrind-code-block='true'] {
-    display: grid;
-    grid-template-columns: max-content max-content minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0.3rem 0;
-    margin: 0.7rem 0;
-
-    &::before,
-    &::after {
-      content: none !important;
-    }
-
-    > span[data-type='code-block-open-marker'] {
-      display: inline !important;
-      grid-area: 1 / 1;
-      color: var(--second-color);
-      line-height: 1.25;
-    }
-
-    > span[data-type='code-block-info'] {
-      display: inline !important;
-      grid-area: 1 / 2;
-      width: auto !important;
-      height: auto !important;
-      padding: 0 !important;
-      overflow: visible;
-      color: var(--ir-heading-color);
-      line-height: 1.25;
-    }
-
-    > span[data-type='code-block-close-marker'] {
-      display: inline !important;
-      grid-area: 3 / 1;
-      color: var(--second-color);
-      line-height: 1.25;
-    }
-
-    > :is(
-      .vditor-ir__marker--pre,
-      .vditor-ir__preview
-    ) {
-      grid-area: 2 / 1 / 2 / -1;
-    }
-
-    &:not(.vditor-ir__node--expand) {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-
-      > span[data-type='code-block-open-marker'],
-      > span[data-type='code-block-info'],
-      > span[data-type='code-block-close-marker'] {
-        display: none !important;
-      }
-
-      > :is(
-        .vditor-ir__marker--pre,
-        .vditor-ir__preview
-      ) {
-        grid-area: 1 / 1;
-      }
-    }
-  }
-
-  .vrind-theme :is(
-    .vditor-wysiwyg__pre,
-    .vditor-ir__marker--pre
-  )[data-vrind-code-editor='true'] {
+  // Keep Vditor’s source visible even when it collapses the native markers.
+  // Diagram renderers have no data-vrind-code-* flags and keep their preview.
+  .vrind-theme [data-vrind-code-block] > pre[data-vrind-code-editor] {
     display: block !important;
-    z-index: 2;
-    width: auto !important;
-    height: auto !important;
-    min-height: 1.4em;
-    margin: 0 !important;
-    padding: 1.85rem 1.2rem 0.5rem !important;
-    overflow: hidden;
-    border-color: transparent !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    color: transparent;
-    caret-color: var(--vrind-code-caret);
+    width: auto;
+    height: auto;
+    padding: var(--vrind-code-padding) !important;
     transition: none;
+    caret-color: var(--text-primary);
 
     > code {
-      min-height: 1.4em;
-      color: transparent !important;
-      caret-color: var(--vrind-code-caret);
+      min-height: 1.75em;
+      cursor: text;
     }
   }
 
-  .vrind-theme :is(
-    .vditor-wysiwyg__preview,
-    .vditor-ir__preview
-  )[data-vrind-code-preview='true'] {
-    display: block !important;
-    z-index: 1;
-    margin: 0 !important;
-    pointer-events: none;
-
-    > .vditor-copy {
-      display: none;
-    }
+  .vrind-theme [data-vrind-code-block] > [data-vrind-code-preview] {
+    display: none !important;
   }
 
   .vrind-theme .vditor-toolbar--page-fixed {

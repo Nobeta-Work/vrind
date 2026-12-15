@@ -66,11 +66,7 @@
 .vrind-theme .vditor-reset a{color:var(--accent-color);text-underline-offset:4px}
 .vrind-theme .vditor-reset details{padding:12px 18px;border:1px solid var(--line-color);border-radius:8px}
 .vrind-theme .vditor-reset summary{cursor:pointer;font-weight:600}
-.vrind-theme .vditor-reset table{display:block;overflow:auto;max-width:100%;border-collapse:collapse}
-.vrind-theme .vditor-reset table :is(th,td){border-color:var(--line-color);padding:10px 16px}
-.vrind-theme .vditor-reset table th{background:var(--vr-wash)}
 .vrind-theme .vditor-reset blockquote{color:var(--text-secondary);border-color:var(--accent-color)}
-.vrind-theme .vditor-reset pre>code{font:14px/1.75 'Cascadia Code',Consolas,monospace}
 .vrind-map{position:sticky;top:calc(var(--vr-bar) + 16px);width:var(--vrind-outline-width,212px);max-height:calc(100svh - 170px);overflow:auto;scrollbar-width:thin;border-left:1px solid var(--line-color);padding:0 10px 18px;align-self:start}
 .vrind-map.folded{width:38px;padding:0}
 .vrind-map button,.vrind-map input,.vrind-picker button,.vrind-picker input{font:inherit;color:inherit;border:none;background:none;box-sizing:border-box}

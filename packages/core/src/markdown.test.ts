@@ -22,6 +22,26 @@ describe('decorateMarkdownContent', () => {
     expect(root.querySelector('pre')?.dataset.mdLanguage).toBe('ts')
   })
 
+  it('counts an unterminated final line exactly once, including blank lines', () => {
+    const root = createPreview('<pre><code class="language-yaml">a: 1\n\nb: 2<span class="vditor-linenumber__rows"><span></span><span></span></span></code></pre>')
+    decorateMarkdownContent(root)
+    decorateMarkdownContent(root)
+    expect(root.querySelectorAll('.vditor-linenumber__rows > span')).toHaveLength(3)
+    expect(root.querySelector('code')?.textContent).toBe('a: 1\n\nb: 2')
+  })
+
+  it('handles delayed highlighting without numbering the trailing newline', async () => {
+    const root = createPreview('<pre><code>one</code></pre><pre><code>two\n</code></pre>')
+    decorateMarkdownContent(root)
+    const [first, second] = root.querySelectorAll('code')
+    first!.insertAdjacentHTML('beforeend', '<span class="vditor-linenumber__rows"></span>')
+    second!.insertAdjacentHTML('beforeend', '<span class="vditor-linenumber__rows"><span></span></span>')
+    await new Promise(resolve => setTimeout(resolve, 10))
+    for (const code of [first!, second!]) {
+      expect(code.querySelectorAll('.vditor-linenumber__rows > span')).toHaveLength(1)
+    }
+  })
+
   it('does not decorate special renderer blocks', () => {
     const root = createPreview('<pre><code class="language-mermaid">graph TD</code></pre>')
 
