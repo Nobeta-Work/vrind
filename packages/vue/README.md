@@ -54,3 +54,10 @@ export default defineConfig({
 ## License
 
 MIT
+
+## 编辑与同步
+
+- 在空段落输入 `/` 选择内容块，或使用 `Ctrl + /`、`⌘ + /`。Esc 返回编辑位置。
+- 设置 `navigation` 可显示随文大纲和当前章节的代码示例。
+- 所见即所得和即时渲染模式下，现代浏览器通过 CSS Custom Highlight API 给可编辑源码着色。建议在围栏中指定语言。高亮不往正文插入标签。
+- 使用组件实例的 `flush()` 可立即将尚未触发输入回调的 Markdown 同步到 `v-model`。在主动保存或切换文档前调用。持久化由宿主应用负责。

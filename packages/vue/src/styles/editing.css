@@ -1,0 +1,71 @@
+.vrind-theme {
+  --vr-keyword: #b31e53;
+  --vr-string: #116443;
+  --vr-number: #125ab1;
+  --vr-title: #6c39b6;
+  --vr-attr: #95500b;
+  --vr-comment: #687383;
+}
+.vrind-theme--dark {
+  --vr-keyword: #ff8e99;
+  --vr-string: #9bddbc;
+  --vr-number: #82caff;
+  --vr-title: #cfabff;
+  --vr-attr: #ffc077;
+  --vr-comment: #a0adbf;
+}
+.vrind-theme code::highlight(vrind-keyword) { color: var(--vr-keyword) }
+.vrind-theme code::highlight(vrind-string) { color: var(--vr-string) }
+.vrind-theme code::highlight(vrind-number) { color: var(--vr-number) }
+.vrind-theme code::highlight(vrind-title) { color: var(--vr-title) }
+.vrind-theme code::highlight(vrind-attr) { color: var(--vr-attr) }
+.vrind-theme code::highlight(vrind-comment) { color: var(--vr-comment) }
+
+/* Keep link, image and language fields. Table handles and the right-click
+   menu are independent of Vditor's floating row controls. */
+.vrind-theme .vditor-wysiwyg > .vditor-panel:has(> [data-type="insertRow"]),
+.vrind-theme .vditor-wysiwyg > .vditor-panel:has(> [data-type="remove"]):not(:has(input, textarea)),
+.vrind-theme .vditor-wysiwyg > .vditor-panel > :is([data-type="up"], [data-type="down"]),
+.vrind-theme .vditor-wysiwyg > .vditor-panel:has(> span > input[placeholder]):not(:has(> span ~ span)) > [data-type="remove"] {
+  display: none !important;
+}
+
+.md-editor.vrind-theme {
+  --vrind-code-shadow: none;
+  --vrind-code-block-border: var(--line-color);
+  --vrind-code-block-bg: var(--vr-wash);
+  --vrind-code-padding: 2.2rem 1.2rem 1rem;
+}
+.md-editor .vditor-reset pre[data-vrind-code-editor]::after { display: none }
+.md-editor .vditor-reset pre[data-vrind-code-editor]::before {
+  left: 1.2rem;
+  right: auto;
+  top: .6rem;
+  font: 600 11px/1.3 var(--vrind-code-font);
+  letter-spacing: .03em;
+}
+.md-editor .vrind-map { overscroll-behavior: contain; scroll-padding-block: 6px }
+.md-editor .vrind-map .active { box-shadow: inset 2px 0 var(--accent-color); font-weight: 600 }
+.md-editor .vrind-map .sample-code header button:first-child { font-family: var(--vrind-code-font); text-transform: uppercase }
+.md-editor .vrind-map .sample-code pre { tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere }
+.md-editor .vrind-map .section-name { color: var(--text-primary); font-weight: 600; white-space: normal; overflow-wrap: anywhere }
+
+.md-editor .vditor-toolbar [data-type="more"] + .vditor-hint {
+  max-height: min(50dvh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 600px) {
+  .md-editor .vditor-wysiwyg > .vditor-reset > :is(h1,h2,h3,h4,h5,h6,.vditor-wysiwyg__block)::before {
+    display: none;
+  }
+}
+.md-editor .vditor-toolbar:has(> :last-child > [data-type="more"]) > .vditor-toolbar__item {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.md-editor .vditor-toolbar:has(> :last-child > [data-type="more"]) > .vditor-toolbar__item > .vditor-tooltipped {
+  width: 100%;
+  padding-inline: 0;
+  text-align: center;
+}

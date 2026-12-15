@@ -30,6 +30,7 @@ import {
   type VrindToolbarConfig,
   type VrindToolbarItem,
 } from '@nobeta/vrind-core'
+import { observeCodeColors } from '../code-colors'
 import DocumentTools from './DocumentTools.vue'
 import { usePreferredDark } from '../composables/usePreferredDark'
 
@@ -110,6 +111,8 @@ let irObs: MutationObserver | undefined
 let tableController: VrindTableController | undefined
 let markdownRuntime: VrindMarkdownRuntimeController | undefined
 let isInternalUpdate = false
+let lastMarkdown: string | undefined
+let disposed = false
 
 const editorMinHeight = computed(() =>
   props.height !== 'auto' ? 'unset' : (props.minHeight ?? 720) + 'px'
@@ -142,6 +145,7 @@ function initEditor(markdown: string): void {
   if (!editorRef.value) return
   destroyEditor()
 
+  lastMarkdown = undefined
   const tableGridToolbar: VrindToolbarItem = {
     name: 'table-grid',
     tip: '插入表格',
@@ -159,7 +163,16 @@ function initEditor(markdown: string): void {
     ...(props.uploadImage ? ['upload'] : []), tableGridToolbar, 'insert-before', 'insert-after',
     '|', 'undo', 'redo', '|', 'edit-mode', 'both','fullscreen',
   ]
-  const toolbar = (props.toolbar ?? defaultToolbar).map((item) =>
+  // Keep dropdowns outside a horizontal scroll container so their menus
+  // remain reachable. Pick a layout once to avoid rebuilding a live editor.
+  const compact = editorRef.value.clientWidth > 0 && editorRef.value.clientWidth < 600
+  const primary: VrindToolbarItem[] = ['vrind-blocks', 'headings', 'bold', 'code', tableGridToolbar,
+    ...(props.uploadImage ? ['upload'] : []), 'edit-mode']
+  const more = {
+    name: 'more',
+    toolbar: defaultToolbar.filter(item => item !== '|' && !primary.includes(item)),
+  }
+  const toolbar = (props.toolbar ?? (compact ? [...primary, more] : defaultToolbar)).map((item) =>
     item === 'vrind-table-grid' ? tableGridToolbar : item === 'vrind-blocks' ? blocks : item
   )
 
@@ -203,7 +216,8 @@ function initEditor(markdown: string): void {
         }
       : undefined,
     onInput: (value: string) => {
-      if (isInternalUpdate) return
+      if (disposed || isInternalUpdate || value === lastMarkdown) return
+      lastMarkdown = value
       isInternalUpdate = true
       emit('update:modelValue', value)
       scheduleContentChange(value)
@@ -217,6 +231,8 @@ function initEditor(markdown: string): void {
     onBlur: () => emit('blur'),
     onReady: (editor) => {
       nextTick(() => {
+        if (disposed) return
+        lastMarkdown = editor.getValue()
         bindEditorEnhancements()
         syncToolbarPosition()
         scheduleWysiwygDecor()
@@ -261,9 +277,13 @@ function bindEditorEnhancements(): void {
 
   editorCleanup.value?.()
 
+  const stopColors = observeCodeColors(surface)
   const keydown = (event: KeyboardEvent) => {
-    if (!props.disabled && !event.isComposing && (event.ctrlKey || event.metaKey) && event.key === '/') {
+    if (props.disabled || event.isComposing) return
+    if (event.key === '/' && !event.altKey && !event.shiftKey &&
+        (event.ctrlKey || event.metaKey || emptyParagraph(editor))) {
       event.preventDefault()
+      event.stopImmediatePropagation()
       toolsRef.value?.open()
       return
     }
@@ -346,6 +366,7 @@ function bindEditorEnhancements(): void {
   irObs.observe(editor, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-render'] })
 
   editorCleanup.value = () => {
+    stopColors()
     editor.removeEventListener('keydown', keydown, true)
     editor.removeEventListener('click', click)
     editor.removeEventListener('dblclick', dblclick)
@@ -358,6 +379,19 @@ function bindEditorEnhancements(): void {
       irObs = undefined
     }
   }
+}
+
+// A literal slash in paths, code, tables and partially written text stays literal.
+function emptyParagraph(editor: HTMLElement) {
+  const selection = window.getSelection()
+  if (!selection?.isCollapsed || !selection.anchorNode) return false
+  const node = selection.anchorNode
+  const anchor = node instanceof Element ? node : node.parentElement
+  if (anchor?.matches('.vditor-wysiwyg > .vditor-reset, .vditor-ir > .vditor-reset'))
+    return editor.contains(anchor) && !anchor.textContent?.trim() && !anchor.querySelector('img, table, pre')
+  const p = anchor?.closest('.vditor-reset > p')
+  return !!p && editor.contains(p) && !p.querySelector('img, input, code, [data-type]') &&
+    !p.textContent?.replace(/[\u200b\s]/g, '')
 }
 
 function handlePairKey(event: KeyboardEvent): void {
@@ -455,9 +489,13 @@ function findNextVisibleChar(range: Range): MatchedChar | null {
 }
 
 function syncEditorContent(): void {
-  if (vditor.value) {
-    isInternalUpdate = true
+  if (vditor.value && lastMarkdown !== undefined) {
+    // Vditor defers its input event until the undo timer fires. A save or tab
+    // change must read the live DOM now, without normalizing an untouched note.
     const value = vditor.value.getValue()
+    if (value === lastMarkdown) return
+    lastMarkdown = value
+    isInternalUpdate = true
     emit('update:modelValue', value)
     scheduleContentChange(value)
     nextTick(() => {
@@ -589,7 +627,7 @@ function insertMarkdown(text: string) {
   nextTick(syncEditorContent)
 }
 function openBlocks() { if (!props.disabled) toolsRef.value?.open() }
-defineExpose({ getEditorElement, getValue, insertValue, insertMarkdown, focus, openBlocks })
+defineExpose({ getEditorElement, getValue, insertValue, insertMarkdown, focus, openBlocks, flush: syncEditorContent })
 
 watch(resolvedDark, (isDark) => {
   const editor = vditor.value
@@ -645,6 +683,7 @@ watch(
     isInternalUpdate = true
     if (vditor.value && contentInitialized) {
       vditor.value.setValue(newVal)
+      lastMarkdown = vditor.value.getValue()
     }
     nextTick(() => {
       isInternalUpdate = false
@@ -664,6 +703,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  disposed = true
   window.clearTimeout(tocTimer)
   window.clearTimeout(wysiwygDecoTimer)
   window.clearTimeout(irDecoTimer)

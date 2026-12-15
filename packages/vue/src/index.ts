@@ -3,6 +3,7 @@ import type { App } from 'vue'
 import VrindEditor from './components/VrindEditor.vue'
 import VrindPreview from './components/VrindPreview.vue'
 import './style.scss'
+import './styles/editing.css'
 
 export { VrindEditor, VrindPreview }
 export { usePreferredDark } from './composables/usePreferredDark'
